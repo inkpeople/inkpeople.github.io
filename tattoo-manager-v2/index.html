@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="131">
+<meta charset="utf-8"><meta name="tm-version" content="132">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1060,6 +1060,83 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  #view .panelhead #addClient{height:32px!important;min-height:32px!important;max-height:32px!important;font-size:9px!important;padding:0 9px!important}
  #view #exportClients{height:29px!important;min-height:29px!important;max-height:29px!important;font-size:8px!important}
 }
+
+/* CLIENT CARDS · PREMIUM MOTION 132 */
+.client-row{
+  position:relative!important;
+  isolation:isolate;
+  border-radius:17px!important;
+  padding-left:10px!important;
+  padding-right:10px!important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s ease!important;
+  -webkit-tap-highlight-color:transparent;
+  animation:clientCardIn .42s both cubic-bezier(.2,.75,.25,1);
+}
+.client-row::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:4px 1px;
+  border:1px solid #343333;
+  border-radius:15px;
+  background:linear-gradient(112deg,#191719 0%,#131414 48%,#17121a 100%);
+  box-shadow:0 7px 18px #0005,inset 0 1px 0 #ffffff08;
+  transition:border-color .24s ease,background .24s ease,box-shadow .24s ease;
+}
+.client-row::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:2px;
+  top:17px;
+  bottom:17px;
+  width:2px;
+  border-radius:4px;
+  background:linear-gradient(180deg,#f04450,#a855f7);
+  opacity:.72;
+  transition:opacity .24s ease,box-shadow .24s ease;
+}
+.client-row>*{position:relative;z-index:1}
+.client-row .client-photo{
+  border:1px solid #514047!important;
+  border-radius:13px!important;
+  box-shadow:0 3px 12px #0007,0 0 0 2px #df26320b;
+  transition:transform .28s ease,box-shadow .28s ease!important;
+}
+.client-row .client-row-main b{letter-spacing:-.02em}
+.client-row .row-chevron{transition:transform .24s ease,color .24s ease!important}
+.client-row:active{transform:scale(.985)!important;filter:brightness(1.13)}
+.client-row:active::before{
+  border-color:#a84655;
+  background:linear-gradient(112deg,#241719,#19151d);
+  box-shadow:0 3px 12px #0008,0 0 17px #df263225,inset 0 1px 0 #ffffff0b;
+}
+.client-row:active::after{opacity:1;box-shadow:0 0 10px #e0444d99}
+.client-row:active .client-photo{transform:scale(.96);box-shadow:0 0 0 2px #df263244,0 0 16px #df263233}
+.client-row:active .row-chevron{transform:translateX(3px);color:#f06a71}
+.client-row:focus-visible{outline:2px solid #df5260!important;outline-offset:2px;border-radius:17px}
+@media(hover:hover){
+  .client-row:hover{transform:translateY(-2px)!important}
+  .client-row:hover::before{border-color:#69404a;background:linear-gradient(112deg,#211719,#19151e);box-shadow:0 10px 24px #0008,0 0 20px #df26321c,inset 0 1px 0 #ffffff0b}
+  .client-row:hover::after{opacity:1;box-shadow:0 0 9px #df263277}
+  .client-row:hover .client-photo{transform:scale(1.035);box-shadow:0 0 0 2px #df263233,0 4px 14px #0008}
+  .client-row:hover .row-chevron{transform:translateX(3px);color:#ed6870}
+}
+.client-row:nth-child(2){animation-delay:.035s}
+.client-row:nth-child(3){animation-delay:.07s}
+.client-row:nth-child(4){animation-delay:.105s}
+.client-row:nth-child(5){animation-delay:.14s}
+.client-row:nth-child(6){animation-delay:.175s}
+@keyframes clientCardIn{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .client-row,.client-row::before,.client-row::after,.client-row .client-photo,.client-row .row-chevron{
+    animation:none!important;transition:none!important
+  }
+}
+
 </style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
