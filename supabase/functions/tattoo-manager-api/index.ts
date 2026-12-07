@@ -27,25 +27,33 @@ async function decryptVkToken(ciphertext:string){
 }
 async function notifyClient(studioId:string,clientId:string|null,telegramId:number|null|undefined,text:string){
  if(!clientId)return false;
- const clients=await db("tm_clients?id=eq."+encodeURIComponent(clientId)+"&studio_id=eq."+encodeURIComponent(studioId)+"&select=telegram_user_id,vk_user_id,preferred_notification_channel,notifications_enabled");
+ const clients=await db("tm_clients?id=eq."+encodeURIComponent(clientId)+"&studio_id=eq."+encodeURIComponent(studioId)+"&select=id,telegram_user_id,vk_user_id,preferred_notification_channel,notifications_enabled");
  const c=clients?.[0];if(!c||c.notifications_enabled!==true)return false;
  const channel=String(c.preferred_notification_channel||"telegram");
- if(channel==="vk"){
-  if(!c.vk_user_id)throw new Error("VK_CLIENT_ID_MISSING");
-  const rows=await pg()`select access_token_ciphertext from private.tm_social_vk_communities where studio_id=${studioId}::uuid and status=${"connected"} order by created_at desc limit 1`;
-  if(!rows?.length)throw new Error("VK_COMMUNITY_NOT_CONNECTED");
-  const token=await decryptVkToken(String(rows[0].access_token_ciphertext));
-  const params=new URLSearchParams({peer_id:String(c.vk_user_id),random_id:String(crypto.getRandomValues(new Uint32Array(1))[0]),message:text,access_token:token,v:"5.199"});
-  const response=await fetch("https://api.vk.com/method/messages.send?"+params.toString());const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.error)throw new Error("VK_SEND_FAILED:"+(result.error?.error_msg||response.status));
-  return true;
- }
- if(channel==="telegram"){
-  const chat=Number(c.telegram_user_id||telegramId||0);if(!chat)throw new Error("TELEGRAM_CLIENT_ID_MISSING");
-  return await notifyTelegram(chat,text,"client");
- }
  if(channel==="none")return false;
- throw new Error("CLIENT_NOTIFICATION_CHANNEL_INVALID");
+ if(channel==="vk"&&!c.vk_user_id&&!c.telegram_user_id&&!telegramId)throw new Error("CLIENT_HAS_NO_DELIVERY_CHANNEL");
+ if(channel==="telegram"&&!c.telegram_user_id&&!telegramId&&!c.vk_user_id)throw new Error("CLIENT_HAS_NO_DELIVERY_CHANNEL");
+ const now=new Date().toISOString();
+ const queued=await db("tm_client_message_queue?on_conflict=idempotency_key",{
+  method:"POST",
+  headers:{"Prefer":"resolution=ignore-duplicates,return=representation"},
+  body:JSON.stringify({
+   message_type:"system_notification",
+   studio_id:studioId,
+   client_id:clientId,
+   target_type:"client",
+   target_id:clientId,
+   telegram_user_id:Number(c.telegram_user_id||telegramId||0),
+   channel,
+   status:"queued",
+   message_text:String(text||"").slice(0,3500),
+   scheduled_at:now,
+   idempotency_key:"system-notification:"+crypto.randomUUID()
+  })
+ });
+ if(!queued?.length)throw new Error("CLIENT_NOTIFICATION_QUEUE_FAILED");
+ console.log("CLIENT_NOTIFICATION_QUEUED",JSON.stringify({studioId,clientId,channel,queueId:queued[0].id}));
+ return true;
 }
 async function notifyTelegram(chatId:number|string|null|undefined,text:string,recipientRole?:"master"|"client"){const token=Deno.env.get("TELEGRAM_BOT_TOKEN")||"";if(!token||!chatId)return false;try{let role=recipientRole;if(!role){const owners=await db("tm_studios?owner_telegram_user_id=eq."+encodeURIComponent(String(chatId))+"&select=id");role=owners?.length?"master":"client";}const url=role==="master"?MASTER_APP_URL:CLIENT_APP_URL;const button=role==="master"?"Открыть кабинет мастера":"Открыть личный кабинет";const r=await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chatId,text:text.replace(/\\r\\n/g,"\n").replace(/\\n/g,"\n").replace(/\\r/g,"\n"),disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:button,web_app:{url}}]]}})});const j=await r.json();if(!j?.ok)console.warn("TELEGRAM_NOTIFY_REJECTED",j?.description||"unknown");return !!j?.ok;}catch(err){console.error("TELEGRAM_NOTIFY_FAILED",err);return false;}}
 const telegramPhotoCache=new Map<number,{expiresAt:number,value:string|null}>();
