@@ -1398,6 +1398,43 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  #view .tm-profile-contacts>a.tm-social-action{width:58px!important;min-width:58px!important;max-width:58px!important;height:60px!important;min-height:60px!important}
 }
 </style>
+
+<style id="tm-profile-svg-optical-centering-156">
+/* v156: центрируем именно рисунок SVG внутри одинаковых рамок метрик */
+#view .tm-profile-stats>.tm-stat>.tm-stat-icon{
+ position:relative!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ align-self:center!important;
+ line-height:0!important;
+}
+#view .tm-profile-stats>.tm-stat>.tm-stat-icon svg{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ display:block!important;
+ width:18px!important;
+ height:18px!important;
+ min-width:18px!important;
+ min-height:18px!important;
+ max-width:18px!important;
+ max-height:18px!important;
+ margin:0!important;
+ padding:0!important;
+ transform:translate(-50%,-50%)!important;
+ transform-origin:center center!important;
+ vertical-align:middle!important;
+}
+@media(max-width:390px){
+ #view .tm-profile-stats>.tm-stat>.tm-stat-icon svg{
+  width:17px!important;height:17px!important;
+  min-width:17px!important;min-height:17px!important;
+  max-width:17px!important;max-height:17px!important;
+ }
+}
+</style>
+
 <style id="tm-profile-stats-alignment-155">
 /* v155: identical metric icon frames and consistent alignment */
 #view .tm-profile-stats{
