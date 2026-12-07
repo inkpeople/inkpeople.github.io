@@ -653,9 +653,13 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
     const requestedDuration=b.duration_minutes===undefined||b.duration_minutes===null||b.duration_minutes===""?null:Number(b.duration_minutes);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(time===""||/^\d{2}:\d{2}$/.test(time))||!allowed.includes(type)||!name||name.length>160||(type==="worktime"&&!time)||(requestedDuration!==null&&(!Number.isInteger(requestedDuration)||requestedDuration<15||requestedDuration>720)))return out({error:"INVALID_CALENDAR_EVENT"},400);
     const durationMinutes=type==="dayoff"||!time?null:(requestedDuration||defaultDurations[type]||120);
+    const price=Number(b.price||0),paidAmount=Number(b.paid_amount||0);
+    if(!Number.isFinite(price)||price<0||price>100000000||!Number.isFinite(paidAmount)||paidAmount<0||paidAmount>100000000||paidAmount>price)return out({error:"INVALID_EVENT_PAYMENT"},400);
     if(clientId){const linked=await db("tm_clients?id=eq."+encodeURIComponent(clientId)+"&studio_id=eq."+studioId+"&select=id");if(!linked?.length)return out({error:"CLIENT_NOT_FOUND"},404);}
-    const rows=await db("tm_calendar_events",{method:"POST",body:JSON.stringify([{studio_id:studioId,client_id:clientId,event_date:date,event_time:time||null,event_type:type,name,duration_minutes:durationMinutes,note:String(b.note||"").slice(0,1000),created_by_telegram_user_id:user.id}])});
-    return out({ok:true,event:rows?.[0]||null});
+    const rows=await db("tm_calendar_events",{method:"POST",body:JSON.stringify([{studio_id:studioId,client_id:clientId,event_date:date,event_time:time||null,event_type:type,name,duration_minutes:durationMinutes,price,note:String(b.note||"").slice(0,1000),created_by_telegram_user_id:user.id}])});
+    const event=rows?.[0]||null;
+    if(event&&paidAmount>0){try{await db("tm_finance_transactions",{method:"POST",body:JSON.stringify([{studio_id:studioId,client_id:clientId,calendar_event_id:event.id,transaction_type:"income",category:"calendar_event_payment",amount:paidAmount,description:"Оплата события: "+name,transaction_date:date}])});}catch(err){await db("tm_calendar_events?id=eq."+encodeURIComponent(String(event.id))+"&studio_id=eq."+encodeURIComponent(String(studioId)),{method:"DELETE"}).catch(()=>{});throw err;}}
+    return out({ok:true,event});
    }
    const id=String(b.id||"");
    if(!id)return out({error:"EVENT_ID_REQUIRED"},400);
@@ -940,9 +944,9 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   if(s?.length&&requestedRole!=="client"){
    const studioId=s[0].id;
    const a=await db("tm_appointments?studio_id=eq."+studioId+"&select=id,client_id,client_name,client_telegram_user_id,client_confirmation_required,reschedule_count,deposit_rebooking_required,proposed_date,proposed_time,proposal_note,duration_minutes,project_type,body_placement,idea,price,requested_date,requested_time,status&order=requested_date.asc,requested_time.asc");
-   const calendarEvents=await db("tm_calendar_events?studio_id=eq."+studioId+"&select=id,event_date,event_time,event_type,name,note,duration_minutes,created_at&order=event_date.asc,event_time.asc");
+   const calendarEvents=await db("tm_calendar_events?studio_id=eq."+studioId+"&select=id,event_date,event_time,event_type,name,note,duration_minutes,price,created_at&order=event_date.asc,event_time.asc");
    const includeFinance=new URL(req.url).searchParams.get("section")==="finance";
-   const financeTransactions=includeFinance?await db("tm_finance_transactions?studio_id=eq."+studioId+"&select=id,transaction_type,amount,transaction_date,description,category,payment_method,appointment_id,marketing_channel,created_at&order=transaction_date.desc,created_at.desc"): [];
+   const financeTransactions=includeFinance?await db("tm_finance_transactions?studio_id=eq."+studioId+"&select=id,transaction_type,amount,transaction_date,description,category,payment_method,appointment_id,calendar_event_id,marketing_channel,created_at&order=transaction_date.desc,created_at.desc"): [];
    const financePlans=includeFinance?await db("tm_finance_installment_plans?studio_id=eq."+studioId+"&select=id,title,total_amount&order=created_at.desc"): [];
    const financePayments=includeFinance?await db("tm_finance_installment_payments?studio_id=eq."+studioId+"&select=id,plan_id,installment_number,due_date,amount_due,amount_paid,status&order=due_date.asc"): [];
    const tasks=await db("tm_tasks?studio_id=eq."+studioId+"&select=id,title,description,status,priority,due_date,due_time,client_id&order=status.asc,due_date.asc,due_time.asc,created_at.desc");
