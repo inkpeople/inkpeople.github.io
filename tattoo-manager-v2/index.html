@@ -1793,6 +1793,8 @@ function projectForm(id){
  const p=id?projects.find(x=>String(x.id)===String(id)):null;if(id&&!p){toast('Проект не найден');page='projects';render();return}
  const options=clients.filter(c=>!c.localOnly&&c.id).map(c=>'<option value="'+esc(c.id)+'" '+(p&&String(p.client_id)===String(c.id)?'selected':'')+'>'+esc(c.name)+'</option>').join('');
  const statuses=['new','sketch','approved','in_progress','completed','cancelled'];
+ const historyPanel=p?'<div class="panel" style="margin-top:14px"><b>ИСТОРИЯ ПРОЕКТА</b><div class="muted" style="font-size:11px;margin:6px 0 12px">Фотографии до и после, эскизы, сеансы, заживление и коррекции. Клиент увидит записи с включённым доступом.</div><label>Тип записи</label><select class="field" id="projectHistoryType"><option value="before_photo">Фото до</option><option value="after_photo">Фото после</option><option value="sketch">Эскиз</option><option value="session">Сеанс</option><option value="healing">Заживление</option><option value="correction">Коррекция</option><option value="note">Заметка</option></select><label>Заголовок</label><input class="field" id="projectHistoryTitle" maxlength="180" placeholder="Например, первый сеанс"><label>Дата</label><input class="field" id="projectHistoryDate" type="date" value="'+localISO(new Date())+'"><label>Комментарий</label><textarea class="field" id="projectHistoryNotes" rows="3" maxlength="3000"></textarea><label>Фото или эскиз</label><input class="field" id="projectHistoryFile" type="file" accept="image/jpeg,image/png,image/webp"><label style="display:flex;align-items:center;gap:8px"><input id="projectHistoryVisible" type="checkbox" checked style="width:auto"> Показывать клиенту</label><button class="primary" id="saveProjectHistory" data-project-id="'+esc(p.id)+'" style="width:100%;margin-top:10px">Добавить в историю</button><div style="margin-top:12px">'+(p.history||[]).map(h=>'<div class="listitem" style="display:block"><b>'+esc(({before_photo:'Фото до',after_photo:'Фото после',sketch:'Эскиз',session:'Сеанс',healing:'Заживление',correction:'Коррекция',note:'Заметка'})[h.event_type]||h.event_type)+'</b><small style="display:block;color:var(--muted)">'+esc(h.event_date||'')+' · '+esc(h.title||'')+'</small>'+(h.url?'<a href="'+esc(h.url)+'" target="_blank"><img src="'+esc(h.url)+'" style="width:100%;max-width:220px;border-radius:10px;margin-top:8px"></a>':'')+(h.notes?'<p class="muted" style="white-space:pre-wrap">'+esc(h.notes)+'</p>':'')+'</div>').join('')||'<div class="muted">История пока пустая.</div>'+'</div></div>':'';
+
  view.innerHTML=heading('КАРТОЧКА ПРОЕКТА',p?'Редактирование проекта':'Новый проект','Все детали будущей или текущей татуировки')+
  '<section class="panel"><label>Название проекта *</label><input class="field" id="projectTitle" maxlength="180" placeholder="Например, рукав в японском стиле" value="'+esc(p?.title||'')+'">'+
  '<label>Клиент</label><select class="field" id="projectClient"><option value="">Без привязки</option>'+options+'</select>'+
@@ -1803,6 +1805,7 @@ function projectForm(id){
  '<label>Эскизы и фотографии</label><input class="field" id="projectImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>'+
  '<small class="muted">JPG, PNG или WEBP · до 8 МБ на изображение. Файлы будут сохранены в закрытом хранилище проекта.</small>'+
  (p?.images?.length?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0">'+p.images.map(im=>'<a href="'+esc(im.url)+'" target="_blank" rel="noopener"><img src="'+esc(im.url)+'" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></a>').join('')+'</div>':'')+
+ historyPanel+
  '<div class="row" style="margin-top:14px"><button class="primary" id="saveProject" data-id="'+esc(p?.id||'')+'">Сохранить проект</button><button class="secondary" data-go="projects">Назад</button></div>'+
  (p?'<button class="secondary" style="width:100%;margin-top:10px;border-color:#71333a;color:#fda4af" id="deleteProject" data-id="'+esc(p.id)+'">Удалить проект</button>':'')+'</section>';
 }
@@ -2280,6 +2283,17 @@ document.body.addEventListener('click',async e=>{
    for(const file of files){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});await api('',{method:'POST',body:JSON.stringify({action:'upload_project_image',id:projectId,mime_type:file.type,image_base64:dataUrl})});}
    await syncAppointments();page='projects';render();toast(id?'Проект обновлён':'Проект создан');
   }catch(err){toast('Не удалось сохранить проект: '+err.message)}finally{button.disabled=false}return;
+ }
+ if(e.target.id==='saveProjectHistory'){
+  const button=e.target,projectId=button.dataset.projectId,file=$('#projectHistoryFile')?.files?.[0]||null;
+  if(file&&(file.size>8388608||!['image/jpeg','image/png','image/webp'].includes(file.type))){toast('Изображение должно быть JPG, PNG или WEBP до 8 МБ');return}
+  button.disabled=true;button.textContent='Сохраняем…';
+  try{
+   const payload={action:file?'upload_project_history_image':'add_project_history',project_id:projectId,event_type:$('#projectHistoryType').value,event_date:$('#projectHistoryDate').value,title:$('#projectHistoryTitle').value,notes:$('#projectHistoryNotes').value,visible_to_client:$('#projectHistoryVisible').checked};
+   if(file){payload.mime_type=file.type;payload.image_base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})}
+   await api('',{method:'POST',body:JSON.stringify(payload)});await syncAppointments();projectForm(projectId);toast('Запись добавлена в историю проекта');
+  }catch(err){toast('Не удалось сохранить историю: '+err.message);button.disabled=false;button.textContent='Добавить в историю'}
+  return;
  }
  if(e.target.id==='deleteProject'){if(!confirm('Удалить проект и его изображения?'))return;try{await api('',{method:'POST',body:JSON.stringify({action:'delete_project',id:e.target.dataset.id})});await syncAppointments();page='projects';render();toast('Проект удалён')}catch(err){toast('Не удалось удалить проект: '+err.message)}return}
  if(e.target.id==='taskAdd'){const title=$('#taskTitle').value.trim();if(!title){toast('Укажи название задачи');return}const button=e.target;button.disabled=true;try{await api('',{method:'POST',body:JSON.stringify({action:'create_task',title,description:$('#taskDescription').value,due_date:$('#taskDate').value,due_time:$('#taskTime').value,priority:$('#taskPriority').value,client_id:$('#taskClient').value||null})});await syncAppointments();detail('tasks');toast('Задача добавлена')}catch(err){toast('Не удалось добавить задачу: '+err.message)}finally{button.disabled=false}return}
