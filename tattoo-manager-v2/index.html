@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="166">
+<meta charset="utf-8"><meta name="tm-version" content="167">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -2195,10 +2195,11 @@ async function loadAnalytics(){
   const labels={session:'Сеансы',correction:'Коррекции',consult:'Консультации',model:'Модели',student:'Обучение'};
   const infer=a=>{const v=(String(a.project_type||'')+' '+String(a.idea||'')).toLowerCase();if(v.includes('коррек'))return'correction';if(v.includes('консультац'))return'consult';if(v.includes('модел'))return'model';if(v.includes('учен')||v.includes('обуч'))return'student';return'session'};
   const selected=appointments.filter(a=>inPeriod(a.requested_date)),completed=selected.filter(a=>a.status==='completed');
-  const categories=Object.keys(labels).map(k=>{const rows=completed.filter(a=>infer(a)===k);return {key:k,label:labels[k],count:rows.length,minutes:rows.reduce((n,a)=>n+(Number(a.duration_minutes)||120),0)}});
   const income=tx.filter(x=>x.transaction_type==='income'&&inPeriod(x.transaction_date)),expenses=tx.filter(x=>x.transaction_type==='expense'&&inPeriod(x.transaction_date));
   const revenue=sum(income,x=>x.amount),costs=sum(expenses,x=>x.amount),net=revenue-costs,margin=revenue?pct(net,revenue):0;
   const paidByAppointment=new Map();tx.filter(x=>x.transaction_type==='income'&&x.appointment_id).forEach(x=>paidByAppointment.set(String(x.appointment_id),(paidByAppointment.get(String(x.appointment_id))||0)+Number(x.amount||0)));
+  const paidByAppointmentPeriod=new Map();income.filter(x=>x.appointment_id).forEach(x=>paidByAppointmentPeriod.set(String(x.appointment_id),(paidByAppointmentPeriod.get(String(x.appointment_id))||0)+Number(x.amount||0)));
+  const categories=Object.keys(labels).map(k=>{const rows=selected.filter(a=>!['cancelled','declined'].includes(a.status)&&infer(a)===k);return {key:k,label:labels[k],count:rows.length,minutes:rows.reduce((n,a)=>n+(Number(a.duration_minutes)||120),0),revenue:sum(rows,a=>paidByAppointmentPeriod.get(String(a.id))||0)}});
   const paidCompleted=completed.filter(a=>(paidByAppointment.get(String(a.id))||0)>0),paidTotal=sum(paidCompleted,a=>paidByAppointment.get(String(a.id))||0),averageCheck=paidCompleted.length?paidTotal/paidCompleted.length:0;
   const completedAll=appointments.filter(a=>a.status==='completed'),completedDebt=sum(completedAll,a=>Math.max(0,Number(a.price||0)-(paidByAppointment.get(String(a.id))||0)));
   const confirmedFuture=appointments.filter(a=>a.status==='confirmed'&&String(a.requested_date||'')>=today&&Number(a.price)>0);
@@ -2225,7 +2226,7 @@ async function loadAnalytics(){
   selected.filter(a=>!['cancelled','declined'].includes(a.status)).forEach(a=>addInterval(String(a.requested_date).slice(0,10),a.requested_time,Number(a.duration_minutes)||120));
   let workMinutes=0,busyMinutes=0;dayMap.forEach(day=>{if(day.off)return;const work=mergeIntervals(day.work),busy=mergeIntervals(day.busy);workMinutes+=work.reduce((n,x)=>n+x.end-x.start,0);busyMinutes+=work.reduce((n,w)=>n+busy.reduce((m,b)=>m+Math.max(0,Math.min(w.end,b.end)-Math.max(w.start,b.start)),0),0)});
   const loadPct=workMinutes?Math.min(100,Math.round(busyMinutes/workMinutes*100)):null;
-  const categoryHtml=categories.map(x=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>'+x.label+'</b><span>'+x.count+' · '+durationText(x.minutes)+' · '+pct(x.minutes,workMinutes)+'% рабочего времени</span></div><div style="height:7px;background:#292d2d;border-radius:8px;overflow:hidden;margin-top:6px"><div style="height:100%;width:'+Math.min(100,pct(x.minutes,workMinutes))+'%;background:#df2632;border-radius:8px"></div></div></div>').join('');
+  const categoryHtml=categories.map(x=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>'+x.label+'</b><span>'+x.count+' · '+durationText(x.minutes)+' · '+money(x.revenue)+' · '+pct(x.minutes,workMinutes)+'% рабочего времени</span></div><div style="height:7px;background:#292d2d;border-radius:8px;overflow:hidden;margin-top:6px"><div style="height:100%;width:'+Math.min(100,pct(x.minutes,workMinutes))+'%;background:#df2632;border-radius:8px"></div></div></div>').join('');
   const monthLabels=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
   const monthRows=Array.from({length:12},(_,i)=>{const dt=new Date();dt.setDate(1);dt.setMonth(dt.getMonth()-11+i);const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'),rows=tx.filter(x=>String(x.transaction_date||'').slice(0,7)===key),inc=sum(rows.filter(x=>x.transaction_type==='income'),x=>x.amount),exp=sum(rows.filter(x=>x.transaction_type==='expense'),x=>x.amount);return {key,label:monthLabels[dt.getMonth()],income:inc,expense:exp,net:inc-exp}});
   const chartMin=Math.min(0,...monthRows.map(x=>x.net)),chartMax=Math.max(1,...monthRows.flatMap(x=>[x.income,x.expense,x.net])),chartW=640,chartH=220,left=48,right=12,top=18,bottom=34,plotW=chartW-left-right,plotH=chartH-top-bottom;
