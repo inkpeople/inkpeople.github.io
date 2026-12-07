@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="126">
+<meta charset="utf-8"><meta name="tm-version" content="127">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1005,6 +1005,60 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  #view #exportClients{height:36px!important;min-height:36px!important;font-size:10px!important}
  #view #clientList .client-row{min-height:72px!important;padding:9px 11px!important;gap:10px!important}
  #view #clientList .client-row .client-photo{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;flex-basis:48px!important}
+}
+</style>
+<style id="tm-client-list-ultra-compact-v127">
+/* HARD COMPACT OVERRIDE: client list must never stretch */
+#view #clientList{display:flex!important;flex-direction:column!important;gap:6px!important}
+#view #clientList>button.client-row{
+ display:grid!important;grid-template-columns:40px minmax(0,1fr) 14px!important;
+ align-items:center!important;justify-content:initial!important;
+ width:100%!important;height:64px!important;min-height:64px!important;max-height:64px!important;
+ min-width:0!important;flex:0 0 64px!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ margin:0!important;padding:7px 10px!important;gap:10px!important;
+ border:1px solid #302b37!important;border-radius:12px!important;
+ background:linear-gradient(110deg,#17151c,#101015)!important;
+ text-align:left!important;line-height:1.15!important;
+}
+#view #clientList>button.client-row>.client-photo{
+ display:grid!important;place-items:center!important;
+ width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;
+ min-height:38px!important;max-height:38px!important;flex:none!important;
+ border-radius:10px!important;border:1px solid #75478c!important;overflow:hidden!important;
+}
+#view #clientList>button.client-row>.client-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#view #clientList>button.client-row>.client-row-main{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;min-width:0!important;width:100%!important;
+ text-align:left!important;overflow:hidden!important;gap:2px!important;
+}
+#view #clientList>button.client-row>.client-row-main b{display:block!important;width:100%!important;font-size:12px!important;line-height:15px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#view #clientList>button.client-row>.client-row-main small{display:block!important;width:100%!important;margin:0!important;font-size:9px!important;line-height:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#aaa5b0!important}
+#view #clientList>button.client-row>.row-chevron{
+ display:grid!important;place-items:center!important;width:14px!important;height:18px!important;
+ min-width:14px!important;max-width:14px!important;flex:none!important;margin:0!important;
+ color:#9d7bb1!important;opacity:.8!important;overflow:hidden!important;
+}
+#view #clientList>button.client-row>.row-chevron svg{display:none!important;width:0!important;height:0!important}
+#view #clientList>button.client-row>.row-chevron:after{content:"›";display:block!important;font-size:23px!important;line-height:18px!important}
+#view .panelhead #addClient{
+ height:34px!important;min-height:34px!important;max-height:34px!important;
+ padding:0 11px!important;border-radius:10px!important;font-size:10px!important;
+ box-shadow:0 3px 10px #ed263f20!important;
+}
+#view .panelhead #addClient .button-plus{width:13px!important;height:13px!important;font-size:11px!important;margin-right:4px!important}
+#view #exportClients{
+ height:31px!important;min-height:31px!important;max-height:31px!important;
+ padding:0 9px!important;margin:6px 0 8px!important;border-radius:9px!important;
+ font-size:9px!important;letter-spacing:0!important;
+}
+#view #clientList{margin-top:8px!important}
+@media(max-width:420px){
+ #view #clientList>button.client-row{height:58px!important;min-height:58px!important;max-height:58px!important;flex-basis:58px!important;grid-template-columns:36px minmax(0,1fr) 12px!important;padding:6px 8px!important;gap:8px!important}
+ #view #clientList>button.client-row>.client-photo{width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;min-height:34px!important;max-height:34px!important}
+ #view .panelhead #addClient{height:32px!important;min-height:32px!important;max-height:32px!important;font-size:9px!important;padding:0 9px!important}
+ #view #exportClients{height:29px!important;min-height:29px!important;max-height:29px!important;font-size:8px!important}
 }
 </style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
