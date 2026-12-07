@@ -2089,4 +2089,75 @@ html body #view #clientList button.client-row > span.row-chevron{
  }
 }
 </style>
+
+<style id="tm-client-picker-layout-fix-143">
+/* v143: keep avatar and client details in separate, non-shrinking columns */
+html body #view .booking-picker-list > button.booking-client-option,
+html body #view .booking-client-selected{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+html body #view .booking-picker-list > button.booking-client-option > span.booking-client-avatar,
+html body #view .booking-client-selected > span.booking-client-avatar{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 56px!important;
+  width:56px!important;
+  min-width:56px!important;
+  max-width:56px!important;
+  height:56px!important;
+  min-height:56px!important;
+  max-height:56px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+}
+html body #view .booking-picker-list > button.booking-client-option > span.booking-client-avatar img,
+html body #view .booking-client-selected > span.booking-client-avatar img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  object-fit:cover!important;
+}
+html body #view .booking-picker-list > button.booking-client-option > span.booking-client-copy,
+html body #view .booking-client-selected > span.booking-client-copy{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+html body #view .booking-picker-list > button.booking-client-option > span.booking-client-copy b,
+html body #view .booking-picker-list > button.booking-client-option > span.booking-client-copy small,
+html body #view .booking-client-selected > span.booking-client-copy b,
+html body #view .booking-client-selected > span.booking-client-copy small{
+  display:block!important;
+  position:static!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+  box-sizing:border-box!important;
+}
+</style>
 </body></html>
