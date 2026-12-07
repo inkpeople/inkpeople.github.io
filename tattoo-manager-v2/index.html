@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="133">
+<meta charset="utf-8"><meta name="tm-version" content="135">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1250,6 +1250,17 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  }
 }
 </style>
+
+<style id="tm-nav-icon-system-135">
+/* Unified engraved-line icons for the bottom navigation */
+.nav button .icon{width:25px!important;height:25px!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important;color:currentColor!important;transition:color .2s ease,transform .2s ease,filter .2s ease!important}
+.nav button .icon svg{display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;overflow:visible!important}
+.nav button.active .icon{color:#ff596e!important;filter:drop-shadow(0 0 6px #df263255)!important;transform:translateY(-1px)!important}
+.nav button:active .icon{transform:scale(.92)!important}
+.nav .more-toggle .icon svg{width:22px!important;height:22px!important}
+.nav-extra button .icon{width:23px!important;height:23px!important}
+@media(max-width:420px){.nav button .icon{width:23px!important;height:23px!important}.nav button .icon svg{width:20px!important;height:20px!important}}
+</style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
 (()=>{const show=(label,reason)=>{const view=document.getElementById('view');if(!view)return;const msg=String(reason&&reason.message||reason||'Неизвестная ошибка').slice(0,500);view.innerHTML='<section style="margin:24px 14px;padding:20px;border:1px solid #633238;border-radius:18px;background:#171719;color:#fff"><b style="font-size:18px">Не удалось запустить приложение</b><p style="color:#aaa;font-size:13px;line-height:1.5">Ошибка: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border-radius:12px;background:#333;color:#fff;border:1px solid #666">Перезапустить</button></section>';const splash=document.getElementById('tmSplash');if(splash)splash.classList.add('hide');};window.addEventListener('error',e=>show('JS',e.error||e.message));window.addEventListener('unhandledrejection',e=>show('PROMISE',e.reason));window.setTimeout(()=>{const view=document.getElementById('view');if(view&&!view.innerHTML.trim())show('BOOT','Интерфейс не был отрисован за 5 секунд');},5000)})();
@@ -1261,17 +1272,17 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 <nav class="nav" id="nav">
 <button data-page="home" class="active"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</button>
 <button data-page="calendar"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>Календарь</button>
-<button data-page="projects"><span class="icon" aria-hidden="true">✦</span>Проекты</button>
-<button data-page="clients"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>Клиенты</button>
-<button type="button" class="more-toggle" data-more-toggle aria-expanded="false"><span class="icon" aria-hidden="true">•••</span>Ещё</button>
+<button data-page="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.1L20 10l-5.8 2.1L12 18l-2.2-5.9L4 10l5.8-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg></span>Проекты</button>
+<button data-page="clients"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"/></svg></span>Клиенты</button>
+<button type="button" class="more-toggle" data-more-toggle aria-expanded="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Ещё</button>
 <div class="nav-extra" id="navExtra" hidden>
-<button data-page="tools"><span class="icon" aria-hidden="true">⚒</span>Инструменты</button>
-<button data-page="finance"><span class="icon" aria-hidden="true">▥</span>Финансы</button>
-<button data-page="profile"><span class="icon" aria-hidden="true">◉</span>Профиль</button>
-<button data-page="masters"><span class="icon" aria-hidden="true">♧</span>Мастера</button>
-<button data-page="social"><span class="icon" aria-hidden="true">◎</span>Соцсети</button>
+<button data-page="tools"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 7 3-3 4 4-3 3"/><path d="m13 8 3 3-8.5 8.5a2.1 2.1 0 0 1-3-3L13 8Z"/><path d="m4 4 5 5"/></svg></span>Инструменты</button>
+<button data-page="finance"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M7 16v-4M12 16V7M17 16v-7"/></svg></span>Финансы</button>
+<button data-page="profile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>Профиль</button>
+<button data-page="masters"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 15a5 5 0 0 1 6.5 4"/></svg></span>Мастера</button>
+<button data-page="social"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>Соцсети</button>
 <button data-page="status"><span class="icon" aria-hidden="true">◉</span>Состояние</button>
-<button data-page="notifications"><span class="icon" aria-hidden="true">↗</span>Уведомления</button>
+<button data-page="notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 17v4h14v-4"/></svg></span>Уведомления</button>
 </div>
 </nav><div class="toast" id="toast"></div>
 <script>
