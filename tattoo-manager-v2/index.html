@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="120">
+<meta charset="utf-8"><meta name="tm-version" content="121">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -530,6 +530,103 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .booking-client-option .booking-client-avatar{width:48px;height:48px;flex-basis:48px}
 .booking-client-unbound{border-style:dashed}
 @media(min-width:600px){.booking-picker-backdrop{align-items:center}.booking-picker{max-height:80vh}}
+
+/* TATTOO MANAGER v121 · OBSIDIAN / CRIMSON / VIOLET */
+:root{
+ --bg:#08080b;--panel:#121116;--panel2:#1a1720;--line:#302936;
+ --text:#f7f3fa;--muted:#a19aa9;--accent:#ed2638;--accent2:#a80e28;
+ --pink:#ed2638;--violet:#a855f7;--green:#43d486;--yellow:#f3b84e;--red:#f04455;
+ color-scheme:dark
+}
+html{background:#08080b}
+body{
+ background:
+ radial-gradient(ellipse at 92% 3%,rgba(116,35,168,.17),transparent 34%),
+ radial-gradient(ellipse at 4% 28%,rgba(205,24,52,.12),transparent 30%),
+ #08080b!important;color:var(--text)
+}
+.app{max-width:820px}
+.top{border-bottom:1px solid #342638;padding-bottom:17px}
+.brand{color:#fff;letter-spacing:.18em}
+.brand small{color:#9e96a7}
+.avatar{background:linear-gradient(145deg,#ed2638,#7725a8)!important;border:1px solid #a855f7;border-radius:14px;box-shadow:0 0 22px #a855f72a}
+h1{color:#fff}
+.eyebrow{color:#c084fc}
+.stat,.panel,.tile{
+ background:linear-gradient(145deg,rgba(27,23,32,.98),rgba(15,14,19,.98));
+ border:1px solid #332a3a;border-radius:17px;
+ box-shadow:0 12px 32px #0007,inset 0 1px #ffffff08
+}
+.stat{position:relative;overflow:hidden}
+.stat:before,.panel:before{content:"";pointer-events:none}
+.stat strong{color:#fff}
+.panelhead b{color:#f7f1fa}
+.tile{transition:border-color .2s,transform .2s,box-shadow .2s}
+.tile:active{border-color:#a855f7;box-shadow:0 0 0 2px #a855f722}
+.tile span,.time{color:#ff5265}
+.primary{
+ background:linear-gradient(105deg,#e51f36,#a52bd0);border:1px solid #f04455;
+ box-shadow:0 7px 22px #d21c3b35;border-radius:12px
+}
+.primary:active{background:linear-gradient(105deg,#a80e28,#7620a5)}
+.secondary{background:#211a29;border:1px solid #55356c;color:#e8d5fa}
+.field{background:#0d0c11;border:1px solid #3a3042}
+.field:focus{border-color:#a855f7;box-shadow:0 0 0 2px #a855f72c}
+select,textarea,input{accent-color:#e52c45}
+.nav{
+ background:rgba(13,11,17,.94);border-top:1px solid #3b2b45;
+ box-shadow:0 -12px 35px #0008;backdrop-filter:blur(22px)
+}
+.nav button{color:#91899b}
+.nav button.active{color:#d9a5ff;text-shadow:0 0 16px #a855f766}
+.nav button.active .icon,.nav button.active span{color:#ed5268}
+.nav-extra{background:#17121e;border-color:#523264}
+.nav-extra button.active{color:#d9a5ff}
+.tag{background:#31131c;color:#ff9eae;border-color:#692638}
+.tag.green{background:#10291e;color:#79e6a8;border-color:#236541}
+.tag.yellow{background:#2d2112;color:#ffd27c;border-color:#62431e}
+.day.sel,.cal-day.selected{background:linear-gradient(145deg,#542078,#9b2ac2)!important;border-color:#c16cff!important;color:#fff!important}
+.bar i{background:linear-gradient(90deg,#ed2638,#a855f7)}
+.toast{background:#1b1421;border-color:#8541a8}
+a,.link{color:#d5a0ff}
+button:focus-visible{outline:2px solid #c084fc;outline-offset:2px}
+/* Red for urgent states, violet for active navigation and secondary accents */
+.danger-action,.danger,.status-error{border-color:#9f263a!important;color:#ff8291!important}
+.cal-day.selected .cal-markers i{box-shadow:0 0 10px #d66bff}
+#tmSplash{
+ position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 42%,#28102f 0%,#110b16 35%,#070709 78%);
+ opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease
+}
+#tmSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#tmSplash:before{
+ content:"";position:absolute;inset:12px;border:1px solid #e52b493d;border-radius:25px;
+ box-shadow:inset 0 0 80px #9b26c51b,0 0 50px #e52b4910;pointer-events:none
+}
+.tm-splash-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tm-splash-orbit{position:absolute;left:50%;top:44%;width:min(82vw,410px);aspect-ratio:1;border:1px solid #b04eea35;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 55px #a855f71c,inset 0 0 45px #a855f712}
+.orbit-two{width:min(65vw,310px);border-color:#f0445538;transform:translate(-50%,-50%) rotate(28deg) scaleX(.72)}
+.tm-splash-crown{position:absolute;left:50%;top:calc(44% - min(42vw,190px));transform:translateX(-50%);font-size:clamp(72px,18vw,126px);line-height:1;color:#e52c45;opacity:.11;text-shadow:0 0 45px #e52c45;filter:drop-shadow(0 0 22px #a855f7)}
+.tm-splash-ink{position:absolute;width:190px;height:340px;opacity:.12;filter:blur(1px);background:linear-gradient(155deg,transparent 12%,#a855f7 45%,transparent 73%);transform:rotate(34deg);border-radius:50%}
+.ink-one{left:-105px;bottom:-120px}.ink-two{right:-125px;top:-120px;background:linear-gradient(155deg,transparent 12%,#ed2638 45%,transparent 73%);transform:rotate(-34deg)}
+.tm-splash-content{position:relative;z-index:1;text-align:center;padding:30px 24px;animation:tmRise .9s ease both;width:min(100%,420px)}
+.tm-splash-mark{
+ width:92px;height:92px;margin:0 auto 25px;border:1px solid #a855f7aa;border-radius:27px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ background:linear-gradient(145deg,#25142d,#100d14);color:#fff;
+ box-shadow:0 0 26px #a855f755,0 0 75px #e52b4920,inset 0 0 22px #a855f722
+}
+.tm-splash-mark span{font-size:22px;line-height:1;color:#ed354b}
+.tm-splash-mark b{font-size:28px;line-height:1.05;letter-spacing:-.08em}
+.tm-splash-title{font-size:clamp(32px,9vw,46px);font-weight:950;line-height:.88;letter-spacing:-.055em;color:#fff;text-shadow:0 0 26px #c084fc55}
+.tm-splash-title em{font-style:normal;color:#ef4056}
+.tm-splash-ai{margin-top:15px;font-size:9px;font-weight:850;letter-spacing:.34em;color:#c084fc}
+.tm-splash-caption{margin-top:18px;color:#b6adbd;font-size:12px;letter-spacing:.08em}
+.tm-splash-loader{width:148px;height:3px;margin:30px auto 0;background:#ffffff1a;overflow:hidden;border-radius:5px}
+.tm-splash-loader i{display:block;width:36%;height:100%;border-radius:5px;background:linear-gradient(90deg,#ed2638,#a855f7);box-shadow:0 0 15px #c084fc;animation:tmLoad 1.35s ease-in-out infinite}
+.tm-splash-version{margin-top:12px;font-size:8px;letter-spacing:.25em;color:#766c80}
+@media(max-height:650px){.tm-splash-content{transform:scale(.82);padding:12px}.tm-splash-mark{width:72px;height:72px;margin-bottom:17px}.tm-splash-loader{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){.tm-splash-content,.tm-splash-loader i{animation:none}}
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -537,7 +634,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tattoo Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-</head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER AI"><div class="tm-splash-content"><div class="tm-splash-mark">TM</div><div class="tm-splash-title">TATTOO MANAGER</div><div class="tm-splash-ai">A I</div><div class="tm-splash-caption">Управление тату-бизнесом нового поколения</div><div class="tm-splash-loader"><i></i></div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
+</head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
 (()=>{const show=(label,reason)=>{const view=document.getElementById('view');if(!view)return;const msg=String(reason&&reason.message||reason||'Неизвестная ошибка').slice(0,500);view.innerHTML='<section style="margin:24px 14px;padding:20px;border:1px solid #633238;border-radius:18px;background:#171719;color:#fff"><b style="font-size:18px">Не удалось запустить приложение</b><p style="color:#aaa;font-size:13px;line-height:1.5">Ошибка: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border-radius:12px;background:#333;color:#fff;border:1px solid #666">Перезапустить</button></section>';const splash=document.getElementById('tmSplash');if(splash)splash.classList.add('hide');};window.addEventListener('error',e=>show('JS',e.error||e.message));window.addEventListener('unhandledrejection',e=>show('PROMISE',e.reason));window.setTimeout(()=>{const view=document.getElementById('view');if(view&&!view.innerHTML.trim())show('BOOT','Интерфейс не был отрисован за 5 секунд');},5000)})();
 </script>
