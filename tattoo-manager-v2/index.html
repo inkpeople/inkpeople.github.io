@@ -1211,6 +1211,45 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 }
 
 </style>
+
+<style id="tm-client-row-mobile-layout-fix-134">
+/* FIX 134: keep client identity text in its own column, never over the avatar */
+#view #clientList>button.client-row{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:12px!important;box-sizing:border-box!important;
+ min-width:0!important;overflow:hidden!important;
+}
+#view #clientList>button.client-row>.client-photo{
+ display:grid!important;flex:0 0 48px!important;
+ width:48px!important;min-width:48px!important;max-width:48px!important;
+ height:48px!important;min-height:48px!important;max-height:48px!important;
+}
+#view #clientList>button.client-row>.client-row-main{
+ display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+ width:0!important;min-width:0!important;max-width:100%!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+}
+#view #clientList>button.client-row>.client-row-main b,
+#view #clientList>button.client-row>.client-row-main small{
+ display:block!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;box-sizing:border-box!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#view #clientList>button.client-row>.row-chevron{
+ display:grid!important;flex:0 0 16px!important;width:16px!important;
+ min-width:16px!important;max-width:16px!important;margin-left:0!important;
+}
+@media(max-width:420px){
+ #view #clientList>button.client-row{
+  height:76px!important;min-height:76px!important;max-height:76px!important;
+  padding:9px 11px!important;gap:10px!important;
+ }
+ #view #clientList>button.client-row>.client-photo{
+  flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+ }
+}
+</style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
 (()=>{const show=(label,reason)=>{const view=document.getElementById('view');if(!view)return;const msg=String(reason&&reason.message||reason||'Неизвестная ошибка').slice(0,500);view.innerHTML='<section style="margin:24px 14px;padding:20px;border:1px solid #633238;border-radius:18px;background:#171719;color:#fff"><b style="font-size:18px">Не удалось запустить приложение</b><p style="color:#aaa;font-size:13px;line-height:1.5">Ошибка: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border-radius:12px;background:#333;color:#fff;border:1px solid #666">Перезапустить</button></section>';const splash=document.getElementById('tmSplash');if(splash)splash.classList.add('hide');};window.addEventListener('error',e=>show('JS',e.error||e.message));window.addEventListener('unhandledrejection',e=>show('PROMISE',e.reason));window.setTimeout(()=>{const view=document.getElementById('view');if(view&&!view.innerHTML.trim())show('BOOT','Интерфейс не был отрисован за 5 секунд');},5000)})();
