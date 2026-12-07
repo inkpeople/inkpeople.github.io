@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="153">
+<meta charset="utf-8"><meta name="tm-version" content="154">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1362,12 +1362,41 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 #view .tm-meta-source .tm-meta-icon{color:#ff6876!important}
 @media(max-width:360px){#view .tm-profile-contacts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}}
 </style>
-<style id="tm-contact-actions-153">
-/* Keep each contact tile compact; never stretch a lone phone button */
-#view .tm-profile-contacts{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:flex-start!important;gap:8px!important}
-#view .tm-profile-contacts>a.tm-social-action{display:flex!important;box-sizing:border-box!important;flex:0 0 82px!important;width:82px!important;max-width:82px!important;min-width:82px!important;min-height:78px!important;height:78px!important;grid-column:auto!important;justify-self:start!important;align-self:flex-start!important;padding:8px 4px!important}
-#view .tm-profile-contacts>a.tm-social-action>span{flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
-#view .tm-profile-contacts>a.tm-social-action small{font-size:10px!important;line-height:1.15!important;white-space:normal!important;text-align:center!important}
+<style id="tm-contact-actions-154">
+/* v154: compact contact shortcuts in one row; phone never takes the full width */
+#view .tm-profile-contacts{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,62px)!important;
+ justify-content:start!important;
+ align-items:start!important;
+ gap:7px!important;
+}
+#view .tm-profile-contacts>a.tm-social-action{
+ display:flex!important;flex-direction:column!important;
+ box-sizing:border-box!important;
+ flex:none!important;width:62px!important;min-width:62px!important;max-width:62px!important;
+ height:62px!important;min-height:62px!important;max-height:62px!important;
+ grid-column:auto!important;justify-self:start!important;align-self:start!important;
+ align-items:center!important;justify-content:center!important;gap:4px!important;
+ padding:5px 2px!important;margin:0!important;
+ border-radius:12px!important;
+}
+#view .tm-profile-contacts>a.tm-social-action>span{
+ display:grid!important;place-items:center!important;flex:none!important;
+ width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;
+}
+#view .tm-profile-contacts>a.tm-social-action>span svg{
+ width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;
+}
+#view .tm-profile-contacts>a.tm-social-action small{
+ display:block!important;max-width:100%!important;
+ font-size:9px!important;line-height:1.05!important;
+ white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:360px){
+ #view .tm-profile-contacts{grid-template-columns:repeat(auto-fill,58px)!important;gap:6px!important}
+ #view .tm-profile-contacts>a.tm-social-action{width:58px!important;min-width:58px!important;max-width:58px!important;height:60px!important;min-height:60px!important}
+}
 </style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
