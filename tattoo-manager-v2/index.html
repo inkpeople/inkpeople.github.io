@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="123">
+<meta charset="utf-8"><meta name="tm-version" content="124">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -764,6 +764,128 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tattoo Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="tm-full-redesign-v124">
+/* TATTOO MANAGER — full visual redesign v124 */
+:root{
+ --bg:#08090c!important;--panel:#111319!important;--panel2:#171a22!important;
+ --muted:#9297a5!important;--line:#292d38!important;--accent:#ed263f!important;
+ --pink:#a855f7!important;--red:#f04458!important;--green:#42d392!important;
+ --tm-red:#ed263f;--tm-violet:#9b5de5;--tm-ink:#08090c;--tm-surface:#111319;
+ --tm-shadow:0 16px 42px #0009, inset 0 1px #ffffff08!important;
+}
+html{background:#08090c!important}
+body{
+ background:
+ radial-gradient(ellipse at 92% -8%,#35112b55 0,transparent 34%),
+ radial-gradient(ellipse at 0% 38%,#50121c22 0,transparent 38%),
+ #08090c!important;
+ color:#f5f5f7!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ letter-spacing:-.012em;
+}
+.app{max-width:820px!important;padding-top:calc(18px + env(safe-area-inset-top))!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+.top{
+ position:relative!important;min-height:70px!important;margin:0 -15px 25px!important;
+ padding:12px 17px!important;border-bottom:1px solid #29232d!important;
+ background:linear-gradient(100deg,#111116f2,#0c0d12e8)!important;
+}
+.top:after{content:"";position:absolute;left:17px;bottom:-1px;width:78px;height:2px;background:linear-gradient(90deg,#f02b45,#a855f7);box-shadow:0 0 14px #ed263f88}
+.brand{font-size:14px!important;font-weight:950!important;letter-spacing:.18em!important;color:#fff!important}
+.brand small{font-size:9px!important;letter-spacing:.2em!important;text-transform:uppercase!important;color:#9b9ba8!important}
+.avatar{width:43px!important;height:43px!important;border:1px solid #91404d!important;border-radius:14px!important;background:linear-gradient(145deg,#8e182b,#381522 60%,#21132b)!important;box-shadow:0 0 22px #ed263f25!important}
+h1{font-size:clamp(27px,6vw,36px)!important;font-weight:900!important;letter-spacing:-.055em!important;line-height:1.04!important;color:#fff!important}
+h2,h3{letter-spacing:-.035em!important;color:#f8f7fa!important}
+.eyebrow{color:#f05b6d!important;font-size:9px!important;letter-spacing:.2em!important;font-weight:900!important}
+.muted,.date{color:#9297a5!important}
+.headrow{margin:27px 0 15px!important}
+.stats{gap:11px!important;margin:20px 0!important}
+.stat,.panel,.tile{
+ position:relative!important;overflow:hidden!important;
+ border:1px solid #292d38!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#171a22 0%,#101218 68%,#111016 100%)!important;
+ box-shadow:0 12px 30px #0005,inset 0 1px #ffffff09!important;
+}
+.stat{padding:17px!important;min-height:108px!important}
+.stat:before,.tile:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:2px;background:linear-gradient(180deg,#ed263f,#9b5de5);border-radius:4px;opacity:.9}
+.stat label{font-size:10px!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#9da1ad!important}
+.stat strong{font-size:29px!important;font-weight:900!important;letter-spacing:-.05em!important;color:#fff!important}
+.stat em{color:#6edba3!important}
+.panel{padding:18px!important;margin:13px 0!important}
+.panelhead{margin-bottom:15px!important}
+.panelhead b{font-size:15px!important;font-weight:850!important}
+button,.primary,.btn{
+ border-radius:12px!important;font-weight:800!important;transition:transform .16s ease,border-color .16s ease,filter .16s ease!important;
+}
+button:active,.primary:active,.btn:active{transform:scale(.975)!important}
+button.primary,.primary,.btn.primary{
+ border:1px solid #ff5367!important;
+ background:linear-gradient(115deg,#e92540,#a91e39)!important;
+ color:#fff!important;box-shadow:0 7px 22px #ed263f30,inset 0 1px #ffffff28!important;
+}
+button.secondary,.secondary,.btn.secondary{
+ border:1px solid #62417b!important;background:linear-gradient(130deg,#291d36,#1a1722)!important;color:#dfc4ff!important;
+}
+button:not(.primary):not(.secondary):not(.link):not(.nav button),.btn:not(.primary):not(.secondary){
+ border-color:#34313d!important;
+}
+.link{color:#d39aff!important;font-weight:800!important}
+input,select,textarea{
+ min-height:44px!important;border:1px solid #303440!important;border-radius:12px!important;
+ background:#0b0e14!important;color:#f7f5f8!important;padding:11px 13px!important;
+}
+input::placeholder,textarea::placeholder{color:#737987!important}
+input:focus,select:focus,textarea:focus{border-color:#a855f7!important;box-shadow:0 0 0 3px #a855f722!important}
+label{color:#aeb2be!important;font-size:10px!important;letter-spacing:.035em!important;text-transform:uppercase!important}
+.appointment{padding:14px 0!important;border-color:#292d38!important}
+.time,.event-time{color:#ff6577!important;font-weight:900!important}
+.tag,.event-type{border:1px solid #5a3545!important;background:#2a1720!important;color:#ff9aaa!important;border-radius:999px!important;padding:4px 9px!important}
+.nav{
+ width:min(calc(100% - 20px),760px)!important;bottom:max(10px,env(safe-area-inset-bottom))!important;
+ padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important;
+ border:1px solid #37303e!important;border-radius:22px!important;
+ background:linear-gradient(110deg,#111116f5,#17121cf5)!important;
+ box-shadow:0 16px 48px #000d,0 0 28px #ed263f12!important;
+ backdrop-filter:blur(26px)!important;
+}
+.nav button{min-height:51px!important;color:#858995!important;font-size:9px!important;font-weight:850!important}
+.nav button.active{border:1px solid #6c3447!important;background:linear-gradient(145deg,#3a1924,#241724)!important;color:#fff!important;box-shadow:inset 0 1px #ffffff12,0 4px 16px #0007!important}
+.nav button.active .icon{color:#ff596e!important}
+.nav-extra{border:1px solid #57394e!important;background:#17131bf5!important}
+.nav-extra button.active{background:#3a1c2a!important;color:#fff!important}
+.calendar-panel,.health-card,.event-card,.client-row{
+ border:1px solid #30303b!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#181a22,#101116)!important;box-shadow:0 10px 26px #0005!important;
+}
+.cal-day{background:#15171e!important;border:1px solid #282c36!important;border-radius:12px!important;color:#e5e5ea!important}
+.cal-day.today{border-color:#a855f7!important}
+.cal-day.selected,.day.sel{background:linear-gradient(145deg,#9e1d39,#511a36)!important;border-color:#ed5268!important;box-shadow:0 5px 18px #ed263f3d!important}
+.cal-count{background:#ed263f!important}
+.client-photo{border:1px solid #a855f7!important;border-radius:14px!important}
+.notice{border:1px solid #75404e!important;background:linear-gradient(110deg,#29151e,#19141c)!important;color:#f5dce2!important}
+.empty{border:1px dashed #49404e!important;background:#111218!important;border-radius:15px!important}
+.toast{border:1px solid #704052!important;background:#1b1219!important;border-radius:14px!important}
+#tmSplash{
+ background:radial-gradient(ellipse at 50% 38%,#351522 0%,#17101a 34%,#08090c 76%)!important;
+}
+.tm-splash-mark{
+ border:1px solid #d64b60!important;border-radius:28px!important;
+ background:linear-gradient(145deg,#311521,#15121b)!important;
+ box-shadow:0 0 32px #ed263f44,0 0 85px #9b5de522!important;
+}
+.tm-splash-title em{color:#f04458!important}
+.tm-splash-ai{color:#b987f4!important}
+.tm-splash-loader i{background:linear-gradient(90deg,#ed263f,#a855f7)!important}
+.tm-home-hero{
+ border:1px solid #713747!important;border-radius:23px!important;
+ background:radial-gradient(ellipse at 95% 0%,#51203666,transparent 48%),linear-gradient(135deg,#1d151d,#111319 70%)!important;
+ box-shadow:0 18px 48px #0009,inset 0 1px #ffffff12!important;
+}
+.tm-home-hero:after{border-color:#9b5de544!important}
+hr{border-color:#292d38!important}
+@media(min-width:600px){.top{margin-left:-22px!important;margin-right:-22px!important;padding-left:25px!important;padding-right:25px!important}.app{padding-left:22px!important;padding-right:22px!important}}
+@media(max-width:390px){.stat{padding:14px 12px!important}.stat strong{font-size:25px!important}.panel{padding:15px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
 </head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
 (()=>{const show=(label,reason)=>{const view=document.getElementById('view');if(!view)return;const msg=String(reason&&reason.message||reason||'Неизвестная ошибка').slice(0,500);view.innerHTML='<section style="margin:24px 14px;padding:20px;border:1px solid #633238;border-radius:18px;background:#171719;color:#fff"><b style="font-size:18px">Не удалось запустить приложение</b><p style="color:#aaa;font-size:13px;line-height:1.5">Ошибка: '+msg.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border-radius:12px;background:#333;color:#fff;border:1px solid #666">Перезапустить</button></section>';const splash=document.getElementById('tmSplash');if(splash)splash.classList.add('hide');};window.addEventListener('error',e=>show('JS',e.error||e.message));window.addEventListener('unhandledrejection',e=>show('PROMISE',e.reason));window.setTimeout(()=>{const view=document.getElementById('view');if(view&&!view.innerHTML.trim())show('BOOT','Интерфейс не был отрисован за 5 секунд');},5000)})();
