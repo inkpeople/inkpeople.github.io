@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="137">
+<meta charset="utf-8"><meta name="tm-version" content="138">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1212,42 +1212,43 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 
 </style>
 
-<style id="tm-client-row-mobile-layout-fix-134">
-/* FIX 134: keep client identity text in its own column, never over the avatar */
-#view #clientList>button.client-row{
+<style id="tm-client-row-mobile-layout-fix-138">
+/* FIX 138: real client row markup; no inline !important styles */
+#view .client-row{
  display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:flex-start!important;gap:12px!important;box-sizing:border-box!important;
- min-width:0!important;overflow:hidden!important;
+ justify-content:flex-start!important;gap:12px!important;width:100%!important;
+ min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;
+ padding:10px 12px!important;min-height:76px!important;
 }
-#view #clientList>button.client-row>.client-photo{
- display:grid!important;flex:0 0 48px!important;
+#view .client-row>.client-photo{
+ display:grid!important;place-items:center!important;flex:0 0 48px!important;
  width:48px!important;min-width:48px!important;max-width:48px!important;
  height:48px!important;min-height:48px!important;max-height:48px!important;
+ border-radius:11px!important;overflow:hidden!important;
 }
-#view #clientList>button.client-row>.client-row-main{
+#view .client-row>.client-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#view .client-row>.client-row-main{
  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;
  width:0!important;min-width:0!important;max-width:100%!important;
- overflow:hidden!important;box-sizing:border-box!important;
+ overflow:hidden!important;text-align:left!important;gap:2px!important;box-sizing:border-box!important;
 }
-#view #clientList>button.client-row>.client-row-main b,
-#view #clientList>button.client-row>.client-row-main small{
- display:block!important;width:100%!important;max-width:100%!important;
- min-width:0!important;box-sizing:border-box!important;
- white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+#view .client-row>.client-row-main b,
+#view .client-row>.client-row-main small{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;
 }
-#view #clientList>button.client-row>.row-chevron{
- display:grid!important;flex:0 0 16px!important;width:16px!important;
- min-width:16px!important;max-width:16px!important;margin-left:0!important;
+#view .client-row>.client-row-main b{font-size:15px!important;line-height:20px!important}
+#view .client-row>.client-row-main small{font-size:12px!important;line-height:17px!important;margin:0!important}
+#view .client-row>.row-chevron{
+ display:grid!important;place-items:center!important;flex:0 0 18px!important;
+ width:18px!important;min-width:18px!important;max-width:18px!important;
+ height:22px!important;margin:0!important;overflow:hidden!important;color:#9874aa!important;
 }
+#view .client-row>.row-chevron svg{display:block!important;width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important}
 @media(max-width:420px){
- #view #clientList>button.client-row{
-  height:76px!important;min-height:76px!important;max-height:76px!important;
-  padding:9px 11px!important;gap:10px!important;
- }
- #view #clientList>button.client-row>.client-photo{
-  flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;
-  height:44px!important;min-height:44px!important;max-height:44px!important;
- }
+ #view .client-row{gap:10px!important;padding:9px 10px!important;min-height:70px!important}
+ #view .client-row>.client-photo{flex-basis:44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important}
 }
 </style>
 
@@ -1274,7 +1275,7 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 <button data-page="calendar"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h3M8 17h2M14 14h2"/></svg></span>Календарь</button>
 <button data-page="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7h8M8 11h7"/><path d="m17 13 .8 1.8 1.7.7-1.7.8-.8 1.7-.7-1.7-1.8-.8 1.8-.7z"/></svg></span>Проекты</button>
 <button data-page="clients"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"/></svg></span>Клиенты</button>
-<button type="button" class="more-toggle" data-more-toggle aria-expanded="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="M19 4l1.5-1.5M5 4 3.5 2.5"/></svg></span>Ещё</button>
+<button type="button" class="more-toggle" data-more-toggle aria-expanded="false"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Ещё</button>
 <div class="nav-extra" id="navExtra" hidden>
 <button data-page="tools"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 7 3-3 4 4-3 3"/><path d="m13 8 3 3-8.5 8.5a2.1 2.1 0 0 1-3-3L13 8Z"/><path d="m4 4 5 5"/></svg></span>Инструменты</button>
 <button data-page="finance"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M7 16v-4M12 16V7M17 16v-7"/></svg></span>Финансы</button>
@@ -1474,7 +1475,7 @@ function money(n){return Number(n||0).toLocaleString('ru-RU')+' ₽'}
 function exportClientsCsv(){if(!clients.length){toast('В базе пока нет клиентов');return}const headers=['Имя / ник','Телефон','Telegram','VK','Threads','Instagram','Сайт','Другие ссылки','Количество сеансов','Последний визит','Заметки'];const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=clients.map(c=>[c.name,c.phone,c.telegram_link,c.vk_link,c.threads_link,c.instagram_link,c.website_link,(c.other_links||[]).join(' | '),c.visits,c.last,c.description].map(cell).join(';'));const csv='\\uFEFF'+[headers.map(cell).join(';'),...rows].join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tattoo-manager-clients-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Выгружено клиентов: '+clients.length)}
 function clientPhotoUrl(c){const gallery=Array.isArray(c?.gallery)?c.gallery:[];return c?.photo||gallery.find(g=>g&&typeof g.url==='string'&&g.url.trim())?.url||'';}
 function clientDuplicateGroups(){const groups=[],seen=new Set();const digits=v=>String(v||'').split('').filter(ch=>ch>='0'&&ch<='9').join('');for(let i=0;i<clients.length;i++){for(let j=i+1;j<clients.length;j++){const a=clients[i],b=clients[j],phone=digits(a.phone),samePhone=phone.length>=7&&phone===digits(b.phone),sameTelegram=!!a.telegramId&&String(a.telegramId)===String(b.telegramId),sameVk=!!a.vk_user_id&&String(a.vk_user_id)===String(b.vk_user_id);if(samePhone||sameTelegram||sameVk){const key=[a.id||a.localKey||i,b.id||b.localKey||j].sort().join('|');if(!seen.has(key)){seen.add(key);groups.push({a,b,reason:[samePhone?'телефон':null,sameTelegram?'Telegram ID':null,sameVk?'VK ID':null].filter(Boolean).join(', ')})}}}}return groups}
-function clientRows(arr){return arr.length?arr.map(c=>{const photo=clientPhotoUrl(c);return '<button class="client-row" data-client-index="'+clients.indexOf(c)+'" data-client-id="'+esc(c.id||c.localKey||c.name)+'"><span class="client-photo" style="display:grid!important;place-items:center!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;flex:0 0 58px!important;border-radius:10px!important;overflow:hidden!important;font-size:13px!important">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">':esc((c.name||'К').trim().charAt(0).toUpperCase()))+'</span><span class="client-row-main" style="display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;overflow:hidden!important;text-align:left!important;gap:1px!important"><b style="display:block!important;max-width:100%!important;font-size:16px!important;line-height:21px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.name)+'</b><small style="display:block!important;max-width:100%!important;margin:0!important;font-size:13px!important;line-height:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.phone||'Контакт не указан')+' · Сеансов: '+(Number(c.visits)||0)+' · '+esc(c.last||'Новый клиент')+'</small></span><span class="row-chevron" aria-hidden="true" style="display:grid!important;place-items:center!important;width:20px!important;height:22px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important;margin:0!important;overflow:hidden!important;color:#9874aa!important"><svg viewBox="0 0 24 24" style="display:block!important;width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important"><path d="m9 5 7 7-7 7"/></svg></span></button>'}).join(''):'<div class="empty">Клиенты не найдены</div>'}
+function clientRows(arr){return arr.length?arr.map(c=>{const photo=clientPhotoUrl(c);return '<button class="client-row" data-client-index="'+clients.indexOf(c)+'" data-client-id="'+esc(c.id||c.localKey||c.name)+'"><span class="client-photo">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy">':esc((c.name||'К').trim().charAt(0).toUpperCase()))+'</span><span class="client-row-main"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||'Контакт не указан')+' · Сеансов: '+(Number(c.visits)||0)+' · '+esc(c.last||'Новый клиент')+'</small></span><span class="row-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>'}).join(''):'<div class="empty">Клиенты не найдены</div>'}
 function clientDetail(id){const key=String(id);const c=key.indexOf('__index__')===0?clients[Number(key.slice(9))]:clients.find(x=>String(x.id||x.localKey||x.name)===key);if(!c){toast('Клиент не найден');page='clients';render();return}const photoUrl=clientPhotoUrl(c);const photo=photoUrl?'<img src="'+esc(photoUrl)+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc((c.name||'К').trim().charAt(0).toUpperCase());const history=bookings.filter(a=>(c.id&&a.clientId&&String(c.id)===String(a.clientId))||(c.telegramId&&a.clientTelegramId&&String(c.telegramId)===String(a.clientTelegramId))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||''));const referralBalance=Number(c.referralDiscountAvailable)||0;const referralRewardHtml = `
 <section class="panel" style="margin:12px 0;padding:16px;border:1px solid ${referralBalance>0?'rgba(218,165,75,.42)':'var(--line)'};background:linear-gradient(145deg,${referralBalance>0?'rgba(116,77,24,.22)':'var(--panel)'},var(--panel));overflow:hidden">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
