@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="132">
+<meta charset="utf-8"><meta name="tm-version" content="133">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -757,6 +757,79 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* CLIENT CARDS · REAL FIX 133 — remove inline override, visible styling + motion */
+#view #clientList{display:flex!important;flex-direction:column!important;gap:9px!important}
+#view #clientList>button.client-row{
+  position:relative!important;isolation:isolate!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:12px!important;
+  width:100%!important;height:92px!important;min-height:92px!important;max-height:92px!important;
+  box-sizing:border-box!important;flex:0 0 92px!important;
+  margin:0!important;padding:10px 13px!important;overflow:hidden!important;
+  border:1px solid #39313e!important;border-radius:17px!important;
+  background:linear-gradient(112deg,#1d191f 0%,#151419 58%,#1b1420 100%)!important;
+  color:#f7f2f8!important;text-align:left!important;
+  box-shadow:0 7px 20px #0007,inset 0 1px 0 #ffffff0a!important;
+  -webkit-tap-highlight-color:transparent!important;
+  animation:tmClientCardEnter .58s cubic-bezier(.18,.75,.25,1) both!important;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease!important;
+}
+#view #clientList>button.client-row::before{
+  content:""!important;position:absolute!important;z-index:0!important;pointer-events:none!important;
+  left:0!important;top:15px!important;bottom:15px!important;width:3px!important;
+  border-radius:0 4px 4px 0!important;
+  background:linear-gradient(180deg,#ff4b5e,#9b5bdf)!important;
+  box-shadow:0 0 12px #e83d6266!important;opacity:.95!important;
+}
+#view #clientList>button.client-row::after{
+  content:""!important;position:absolute!important;z-index:0!important;pointer-events:none!important;
+  inset:0!important;border-radius:inherit!important;
+  background:linear-gradient(105deg,#ffffff06,transparent 42%,#a855f70a)!important;
+  opacity:.75!important;
+}
+#view #clientList>button.client-row>*{position:relative!important;z-index:1!important}
+#view #clientList>button.client-row>.client-photo{
+  width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;
+  min-height:58px!important;max-height:58px!important;flex:0 0 58px!important;
+  border:1px solid #654454!important;border-radius:14px!important;
+  box-shadow:0 4px 14px #0008,0 0 0 2px #d8324a16!important;
+  transition:transform .25s ease,box-shadow .25s ease!important;
+}
+#view #clientList>button.client-row>.client-row-main{flex:1 1 auto!important;min-width:0!important}
+#view #clientList>button.client-row>.client-row-main b{font-size:16px!important;line-height:21px!important;font-weight:800!important;letter-spacing:-.02em!important;color:#fff!important}
+#view #clientList>button.client-row>.client-row-main small{font-size:12px!important;line-height:17px!important;color:#b9b0bf!important}
+#view #clientList>button.client-row>.row-chevron{
+  width:20px!important;height:22px!important;min-width:20px!important;max-width:20px!important;
+  flex:0 0 20px!important;color:#b58bd0!important;
+  transition:transform .22s ease,color .22s ease!important;
+}
+#view #clientList>button.client-row>.row-chevron svg{display:block!important;width:20px!important;height:20px!important}
+#view #clientList>button.client-row:active{
+  transform:scale(.982)!important;filter:brightness(1.16)!important;
+  border-color:#a34b61!important;box-shadow:0 3px 14px #0009,0 0 18px #e43c552b!important;
+}
+#view #clientList>button.client-row:active>.client-photo{transform:scale(.94)!important;box-shadow:0 0 0 3px #df3b5544,0 0 18px #df3b5533!important}
+#view #clientList>button.client-row:active>.row-chevron{transform:translateX(4px)!important;color:#ff7782!important}
+#view #clientList>button.client-row:nth-child(2){animation-delay:.06s!important}
+#view #clientList>button.client-row:nth-child(3){animation-delay:.12s!important}
+#view #clientList>button.client-row:nth-child(4){animation-delay:.18s!important}
+#view #clientList>button.client-row:nth-child(5){animation-delay:.24s!important}
+#view #clientList>button.client-row:nth-child(6){animation-delay:.30s!important}
+@keyframes tmClientCardEnter{
+  0%{opacity:0;transform:translateY(13px) scale(.985);filter:brightness(.7)}
+  65%{opacity:1;transform:translateY(-2px) scale(1.004);filter:brightness(1.08)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}
+}
+@media(hover:hover){
+  #view #clientList>button.client-row:hover{transform:translateY(-2px)!important;border-color:#805064!important;box-shadow:0 11px 26px #0009,0 0 20px #e43c5520!important}
+  #view #clientList>button.client-row:hover>.client-photo{transform:scale(1.045)!important;box-shadow:0 0 0 2px #df3b5544,0 5px 16px #0008!important}
+  #view #clientList>button.client-row:hover>.row-chevron{transform:translateX(3px)!important;color:#ff7782!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #view #clientList>button.client-row,#view #clientList>button.client-row *{animation:none!important;transition:none!important}
+}
+
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -1351,7 +1424,7 @@ function money(n){return Number(n||0).toLocaleString('ru-RU')+' ₽'}
 function exportClientsCsv(){if(!clients.length){toast('В базе пока нет клиентов');return}const headers=['Имя / ник','Телефон','Telegram','VK','Threads','Instagram','Сайт','Другие ссылки','Количество сеансов','Последний визит','Заметки'];const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=clients.map(c=>[c.name,c.phone,c.telegram_link,c.vk_link,c.threads_link,c.instagram_link,c.website_link,(c.other_links||[]).join(' | '),c.visits,c.last,c.description].map(cell).join(';'));const csv='\\uFEFF'+[headers.map(cell).join(';'),...rows].join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tattoo-manager-clients-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast('Выгружено клиентов: '+clients.length)}
 function clientPhotoUrl(c){const gallery=Array.isArray(c?.gallery)?c.gallery:[];return c?.photo||gallery.find(g=>g&&typeof g.url==='string'&&g.url.trim())?.url||'';}
 function clientDuplicateGroups(){const groups=[],seen=new Set();const digits=v=>String(v||'').split('').filter(ch=>ch>='0'&&ch<='9').join('');for(let i=0;i<clients.length;i++){for(let j=i+1;j<clients.length;j++){const a=clients[i],b=clients[j],phone=digits(a.phone),samePhone=phone.length>=7&&phone===digits(b.phone),sameTelegram=!!a.telegramId&&String(a.telegramId)===String(b.telegramId),sameVk=!!a.vk_user_id&&String(a.vk_user_id)===String(b.vk_user_id);if(samePhone||sameTelegram||sameVk){const key=[a.id||a.localKey||i,b.id||b.localKey||j].sort().join('|');if(!seen.has(key)){seen.add(key);groups.push({a,b,reason:[samePhone?'телефон':null,sameTelegram?'Telegram ID':null,sameVk?'VK ID':null].filter(Boolean).join(', ')})}}}}return groups}
-function clientRows(arr){return arr.length?arr.map(c=>{const photo=clientPhotoUrl(c);return '<button class="client-row" data-client-index="'+clients.indexOf(c)+'" data-client-id="'+esc(c.id||c.localKey||c.name)+'" style="display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;height:92px!important;min-height:92px!important;max-height:92px!important;box-sizing:border-box!important;overflow:hidden!important;padding:6px 9px!important;margin:0!important;text-align:left!important;border:0!important;border-top:1px solid var(--line)!important;background:transparent!important"><span class="client-photo" style="display:grid!important;place-items:center!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;flex:0 0 58px!important;border-radius:10px!important;overflow:hidden!important;font-size:13px!important">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">':esc((c.name||'К').trim().charAt(0).toUpperCase()))+'</span><span class="client-row-main" style="display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;overflow:hidden!important;text-align:left!important;gap:1px!important"><b style="display:block!important;max-width:100%!important;font-size:16px!important;line-height:21px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.name)+'</b><small style="display:block!important;max-width:100%!important;margin:0!important;font-size:13px!important;line-height:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.phone||'Контакт не указан')+' · Сеансов: '+(Number(c.visits)||0)+' · '+esc(c.last||'Новый клиент')+'</small></span><span class="row-chevron" aria-hidden="true" style="display:grid!important;place-items:center!important;width:20px!important;height:22px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important;margin:0!important;overflow:hidden!important;color:#9874aa!important"><svg viewBox="0 0 24 24" style="display:block!important;width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important"><path d="m9 5 7 7-7 7"/></svg></span></button>'}).join(''):'<div class="empty">Клиенты не найдены</div>'}
+function clientRows(arr){return arr.length?arr.map(c=>{const photo=clientPhotoUrl(c);return '<button class="client-row" data-client-index="'+clients.indexOf(c)+'" data-client-id="'+esc(c.id||c.localKey||c.name)+'"><span class="client-photo" style="display:grid!important;place-items:center!important;width:58px!important;height:58px!important;min-width:58px!important;max-width:58px!important;min-height:58px!important;max-height:58px!important;flex:0 0 58px!important;border-radius:10px!important;overflow:hidden!important;font-size:13px!important">'+(photo?'<img src="'+esc(photo)+'" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">':esc((c.name||'К').trim().charAt(0).toUpperCase()))+'</span><span class="client-row-main" style="display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;overflow:hidden!important;text-align:left!important;gap:1px!important"><b style="display:block!important;max-width:100%!important;font-size:16px!important;line-height:21px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.name)+'</b><small style="display:block!important;max-width:100%!important;margin:0!important;font-size:13px!important;line-height:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important">'+esc(c.phone||'Контакт не указан')+' · Сеансов: '+(Number(c.visits)||0)+' · '+esc(c.last||'Новый клиент')+'</small></span><span class="row-chevron" aria-hidden="true" style="display:grid!important;place-items:center!important;width:20px!important;height:22px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important;margin:0!important;overflow:hidden!important;color:#9874aa!important"><svg viewBox="0 0 24 24" style="display:block!important;width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important"><path d="m9 5 7 7-7 7"/></svg></span></button>'}).join(''):'<div class="empty">Клиенты не найдены</div>'}
 function clientDetail(id){const key=String(id);const c=key.indexOf('__index__')===0?clients[Number(key.slice(9))]:clients.find(x=>String(x.id||x.localKey||x.name)===key);if(!c){toast('Клиент не найден');page='clients';render();return}const photoUrl=clientPhotoUrl(c);const photo=photoUrl?'<img src="'+esc(photoUrl)+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc((c.name||'К').trim().charAt(0).toUpperCase());const history=bookings.filter(a=>(c.id&&a.clientId&&String(c.id)===String(a.clientId))||(c.telegramId&&a.clientTelegramId&&String(c.telegramId)===String(a.clientTelegramId))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.time||'').localeCompare(a.time||''));const referralBalance=Number(c.referralDiscountAvailable)||0;const referralRewardHtml = `
 <section class="panel" style="margin:12px 0;padding:16px;border:1px solid ${referralBalance>0?'rgba(218,165,75,.42)':'var(--line)'};background:linear-gradient(145deg,${referralBalance>0?'rgba(116,77,24,.22)':'var(--panel)'},var(--panel));overflow:hidden">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
