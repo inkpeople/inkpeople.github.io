@@ -641,10 +641,18 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    const rows=await db("tm_tasks?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify(patch)});
    return out({ok:true,task:rows?.[0]||null});
   }
-  if(b.action==="create_inventory_item"||b.action==="inventory_movement"||b.action==="delete_inventory_item"){
+  if(b.action==="create_inventory_item"||b.action==="inventory_movement"||b.action==="delete_inventory_item"||b.action==="update_inventory_item"){
    const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
    if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);
    const studioId=own[0].id;
+   if(b.action==="update_inventory_item"){
+    const itemId=String(b.item_id||"");if(!itemId)return out({error:"INVENTORY_ITEM_ID_REQUIRED"},400);
+    const unitCost=Number(b.unit_cost),usage=Number(b.usage_per_session),min=Number(b.min_quantity);
+    if(!Number.isFinite(unitCost)||unitCost<0||!Number.isFinite(usage)||usage<0||!Number.isFinite(min)||min<0)return out({error:"INVALID_INVENTORY_SETTINGS"},400);
+    const changed=await db("tm_inventory_items?id=eq."+encodeURIComponent(itemId)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({unit_cost:unitCost,usage_per_session:usage,min_quantity:min,updated_at:new Date().toISOString()})});
+    if(!changed?.length)return out({error:"INVENTORY_ITEM_NOT_FOUND"},404);
+    return out({ok:true,item:changed[0]});
+   }
    if(b.action==="delete_inventory_item"){
     const itemId=String(b.item_id||"");if(!itemId)return out({error:"INVENTORY_ITEM_ID_REQUIRED"},400);
     const found=await db("tm_inventory_items?id=eq."+encodeURIComponent(itemId)+"&studio_id=eq."+studioId+"&select=id,name");
@@ -654,10 +662,10 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    }
    if(b.action==="create_inventory_item"){
     const name=String(b.name||"").trim(),unit=String(b.unit||"шт").trim(),category=String(b.category||"Расходники").trim();
-    const quantity=Number(b.quantity||0),min=Number(b.min_quantity||0);
-    if(!name||name.length>120||!unit||unit.length>24||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(min)||min<0)return out({error:"INVALID_INVENTORY_ITEM"},400);
-    const rows=await db("tm_inventory_items",{method:"POST",body:JSON.stringify([{studio_id:studioId,name,unit,category:category.slice(0,60),quantity,min_quantity:min}])});
-    if(quantity>0)await db("tm_inventory_movements",{method:"POST",body:JSON.stringify([{studio_id:studioId,item_id:rows[0].id,movement_type:"in",quantity,reason:"Начальный остаток",created_by_telegram_user_id:user.id}])});
+    const quantity=Number(b.quantity||0),min=Number(b.min_quantity||0),unitCost=Number(b.unit_cost||0),usage=Number(b.usage_per_session||0);
+    if(!name||name.length>120||!unit||unit.length>24||!Number.isFinite(quantity)||quantity<0||!Number.isFinite(min)||min<0||!Number.isFinite(unitCost)||unitCost<0||!Number.isFinite(usage)||usage<0)return out({error:"INVALID_INVENTORY_ITEM"},400);
+    const rows=await db("tm_inventory_items",{method:"POST",body:JSON.stringify([{studio_id:studioId,name,unit,category:category.slice(0,60),quantity,min_quantity:min,unit_cost:unitCost,usage_per_session:usage}])});
+    if(quantity>0)await db("tm_inventory_movements",{method:"POST",body:JSON.stringify([{studio_id:studioId,item_id:rows[0].id,movement_type:"in",quantity,reason:"Начальный остаток",created_by_telegram_user_id:user.id,unit_cost:unitCost}])});
     return out({ok:true,item:rows?.[0]||null});
    }
    const itemId=String(b.item_id||""),kind=String(b.movement_type||""),amount=Number(b.quantity),reason=String(b.reason||"").trim();
@@ -666,10 +674,14 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    if(!found?.length)return out({error:"INVENTORY_ITEM_NOT_FOUND"},404);
    const item=found[0],oldQty=Number(item.quantity),nextQty=kind==="in"?oldQty+amount:oldQty-amount;
    if(nextQty<0)return out({error:"INSUFFICIENT_STOCK"},409);
-   const changed=await db("tm_inventory_items?id=eq."+encodeURIComponent(itemId)+"&studio_id=eq."+studioId+"&quantity=eq."+oldQty,{method:"PATCH",body:JSON.stringify({quantity:nextQty,updated_at:new Date().toISOString()})});
+   const incomingUnitCost=kind==="in"&&b.unit_cost!==undefined?Number(b.unit_cost):null;
+   if(incomingUnitCost!==null&&(!Number.isFinite(incomingUnitCost)||incomingUnitCost<0))return out({error:"INVALID_UNIT_COST"},400);
+   const nextUnitCost=incomingUnitCost!==null?(nextQty>0?((oldQty*Number(item.unit_cost||0)+amount*incomingUnitCost)/nextQty):incomingUnitCost):Number(item.unit_cost||0);
+   const changed=await db("tm_inventory_items?id=eq."+encodeURIComponent(itemId)+"&studio_id=eq."+studioId+"&quantity=eq."+oldQty,{method:"PATCH",body:JSON.stringify({quantity:nextQty,unit_cost:nextUnitCost,updated_at:new Date().toISOString()})});
    if(!changed?.length)return out({error:"INVENTORY_CONFLICT_RELOAD"},409);
    try{
-    const movement=await db("tm_inventory_movements",{method:"POST",body:JSON.stringify([{studio_id:studioId,item_id:itemId,movement_type:kind,quantity:amount,reason:reason.slice(0,240),created_by_telegram_user_id:user.id}])});
+    const movement=await db("tm_inventory_movements",{method:"POST",body:JSON.stringify([{studio_id:studioId,item_id:itemId,movement_type:kind,quantity:amount,reason:reason.slice(0,240),created_by_telegram_user_id:user.id,unit_cost:kind==="in"?(incomingUnitCost??nextUnitCost):Number(item.unit_cost||0)}])});
+    if(nextQty<=Number(item.min_quantity||0)&&oldQty>Number(item.min_quantity||0))await notifyTelegram(user.id,"⚠️ МАЛО ОСТАТКОВ НА СКЛАДЕ\n"+item.name+"\nОстаток: "+nextQty+" "+item.unit+"\nМинимум: "+item.min_quantity+" "+item.unit,"master");
     return out({ok:true,item:changed[0],movement:movement?.[0]||null});
    }catch(err){
     await db("tm_inventory_items?id=eq."+encodeURIComponent(itemId)+"&studio_id=eq."+studioId+"&quantity=eq."+nextQty,{method:"PATCH",body:JSON.stringify({quantity:oldQty,updated_at:new Date().toISOString()})}).catch(()=>{});
@@ -985,8 +997,9 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    const financePlans=includeFinance?await db("tm_finance_installment_plans?studio_id=eq."+studioId+"&select=id,title,total_amount&order=created_at.desc"): [];
    const financePayments=includeFinance?await db("tm_finance_installment_payments?studio_id=eq."+studioId+"&select=id,plan_id,installment_number,due_date,amount_due,amount_paid,status&order=due_date.asc"): [];
    const tasks=await db("tm_tasks?studio_id=eq."+studioId+"&select=id,title,description,status,priority,due_date,due_time,client_id&order=status.asc,due_date.asc,due_time.asc,created_at.desc");
-   const inventoryItems=await db("tm_inventory_items?studio_id=eq."+studioId+"&select=id,name,quantity,unit,min_quantity,category&order=name.asc");
-   const inventoryMovements=await db("tm_inventory_movements?studio_id=eq."+studioId+"&select=id,item_id,movement_type,quantity,reason,created_at&order=created_at.desc&limit=40");
+   const inventoryItems=await db("tm_inventory_items?studio_id=eq."+studioId+"&select=id,name,quantity,unit,min_quantity,category,unit_cost,usage_per_session&order=name.asc");
+   const inventoryMovements=await db("tm_inventory_movements?studio_id=eq."+studioId+"&select=id,item_id,movement_type,quantity,reason,unit_cost,appointment_id,created_at&order=created_at.desc&limit=40");
+   const inventorySessionRuns=await db("tm_inventory_session_runs?studio_id=eq."+studioId+"&select=id,appointment_id,total_cost,items_count,created_at&order=created_at.desc&limit=30");
    const c=await db("tm_clients?studio_id=eq."+studioId+"&select=id,telegram_user_id,full_name,phone,description,birthday,source,last_seen_at,telegram_link,vk_link,vk_user_id,preferred_notification_channel,notifications_enabled,notification_consent_at,notification_consent_source,threads_link,instagram_link,website_link,other_links&order=created_at.desc");
    const referralRows=await db("tm_referrals?studio_id=eq."+studioId+"&status=in.(pending,earned,redeemed)&select=id,referrer_client_id,referred_client_id,referred_telegram_user_id,referred_appointment_id,reward_amount,status,earned_at,redeemed_at,created_at&order=created_at.desc");
    const earnedReferralRewards=(referralRows||[]).filter((r:any)=>r.status==="earned");
@@ -1014,7 +1027,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
     const history=await Promise.all((projectHistoryRows||[]).filter((h:any)=>String(h.project_id)===String(p.id)).map(async(h:any)=>({...h,url:h.file_path?await cachedSignedUrl("tm-client-references",h.file_path):null})));
     return {...p,sessions:sessionRows,history,completion_percent:completionPercent,images:signedImages.filter(Boolean),client_name:(c||[]).find((x:any)=>x.id===p.client_id)?.full_name||null};
    }));
-   return out({role:"master",studio:s[0],clients:enrichedClients,pendingReferrals,appointments:enrichedAppointments,calendarEvents,tasks,financeTransactions,financePlans,financePayments,inventoryItems,inventoryMovements,projects});
+   return out({role:"master",studio:s[0],clients:enrichedClients,pendingReferrals,appointments:enrichedAppointments,calendarEvents,tasks,financeTransactions,financePlans,financePayments,inventoryItems,inventoryMovements,inventorySessionRuns,projects});
   }
   const linkedClients=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id");
   if(linkedClients?.length){const seenAt=new Date().toISOString();for(const linked of linkedClients){await db("tm_clients?id=eq."+encodeURIComponent(String(linked.id))+"&studio_id=eq."+encodeURIComponent(String(linked.studio_id)),{method:"PATCH",body:JSON.stringify({last_seen_at:seenAt})});}}
