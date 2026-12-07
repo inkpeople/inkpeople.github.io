@@ -1077,7 +1077,25 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    if(!removed?.length)return out({error:"APPOINTMENT_DELETE_FAILED"},500);
    return out({ok:true,deleted_id:id});
   }
- if(req.method==="PATCH"){const b=await req.json(),s=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");if(!s?.length)return out({error:"MASTER_NOT_LINKED"},403);if(b.status!==undefined&&!["confirmed","declined","cancelled","completed"].includes(b.status))return out({error:"INVALID_STATUS"},400);const before=await db("tm_appointments?id=eq."+encodeURIComponent(String(b.id))+"&studio_id=eq."+s[0].id+"&select=*");if(!before?.length)return out({error:"APPOINTMENT_NOT_FOUND"},404);if(b.status==="confirmed"&&before[0].status==="pending"&&before[0].client_confirmation_required===true)return out({error:"CLIENT_CONFIRMATION_REQUIRED"},409);const patch:any={updated_at:new Date().toISOString()};if(b.status!==undefined){patch.status=b.status;if(["confirmed","declined","cancelled","completed"].includes(String(b.status)))patch.client_confirmation_required=false;}if(b.price!==undefined){const price=Number(b.price);if(!Number.isFinite(price)||price<0||price>100000000||price<Number(before[0].deposit_amount||0))return out({error:"INVALID_PRICE_OR_BELOW_DEPOSIT"},400);patch.price=price;}if(b.deposit_amount!==undefined){const deposit=Number(b.deposit_amount),total=Number(b.price!==undefined?b.price:before[0].price||0);if(!Number.isFinite(deposit)||deposit<0||deposit>100000000||deposit>total)return out({error:"INVALID_DEPOSIT_AMOUNT"},400);patch.deposit_amount=deposit;patch.deposit_paid_at=deposit>0?new Date().toISOString():null;}const a=await db("tm_appointments?id=eq."+encodeURIComponent(String(b.id))+"&studio_id=eq."+s[0].id,{method:"PATCH",body:JSON.stringify(patch)});if(!a?.length)return out({error:"APPOINTMENT_NOT_FOUND"},404);
+ if(req.method==="PATCH"){const b=await req.json(),s=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");if(!s?.length)return out({error:"MASTER_NOT_LINKED"},403);if(b.status!==undefined&&!["confirmed","declined","cancelled","completed"].includes(b.status))return out({error:"INVALID_STATUS"},400);const before=await db("tm_appointments?id=eq."+encodeURIComponent(String(b.id))+"&studio_id=eq."+s[0].id+"&select=*");if(!before?.length)return out({error:"APPOINTMENT_NOT_FOUND"},404);if(b.status==="confirmed"&&before[0].status==="pending"&&before[0].client_confirmation_required===true)return out({error:"CLIENT_CONFIRMATION_REQUIRED"},409);
+ let inventoryConsumption:any=null;
+ if(b.status==="completed"&&before[0].status!=="completed"){
+  const appointmentText=[before[0].project_type,before[0].body_placement,before[0].idea].filter(Boolean).join(" ").toLowerCase();
+  if(!/(консультац|ученик|обучен|студент)/i.test(appointmentText)){
+   try{
+    const usage=Array.isArray(b.inventory_usage)?b.inventory_usage:null;
+    const consumed=await db("rpc/tm_consume_inventory_for_appointment",{method:"POST",body:JSON.stringify({p_studio_id:s[0].id,p_appointment_id:String(b.id),p_created_by_telegram_user_id:user.id,p_usage:usage})});
+    inventoryConsumption=consumed;
+    const lowItems=Array.isArray(consumed?.low_stock)?consumed.low_stock:[];
+    if(lowItems.length)await notifyTelegram(user.id,"⚠️ МИНИМАЛЬНЫЙ ОСТАТОК НА СКЛАДЕ\n"+lowItems.map((x:any)=>x.name+": "+x.quantity+" "+x.unit+" (минимум "+x.min_quantity+")").join("\n"),"master");
+   }catch(err){
+    const message=String((err as Error)?.message||err);
+    if(message.includes("INSUFFICIENT_INVENTORY"))return out({error:"INSUFFICIENT_INVENTORY",details:message.replace(/^.*INSUFFICIENT_INVENTORY:?/,"")},409);
+    throw err;
+   }
+  }
+ }
+ const patch:any={updated_at:new Date().toISOString()};if(b.status!==undefined){patch.status=b.status;if(["confirmed","declined","cancelled","completed"].includes(String(b.status)))patch.client_confirmation_required=false;}if(b.price!==undefined){const price=Number(b.price);if(!Number.isFinite(price)||price<0||price>100000000||price<Number(before[0].deposit_amount||0))return out({error:"INVALID_PRICE_OR_BELOW_DEPOSIT"},400);patch.price=price;}if(b.deposit_amount!==undefined){const deposit=Number(b.deposit_amount),total=Number(b.price!==undefined?b.price:before[0].price||0);if(!Number.isFinite(deposit)||deposit<0||deposit>100000000||deposit>total)return out({error:"INVALID_DEPOSIT_AMOUNT"},400);patch.deposit_amount=deposit;patch.deposit_paid_at=deposit>0?new Date().toISOString():null;}const a=await db("tm_appointments?id=eq."+encodeURIComponent(String(b.id))+"&studio_id=eq."+s[0].id,{method:"PATCH",body:JSON.stringify(patch)});if(!a?.length)return out({error:"APPOINTMENT_NOT_FOUND"},404);
 if(b.status==="completed"&&Number(a[0].price||0)>0){
  const existingIncome=await db("tm_finance_transactions?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&transaction_type=eq.income&select=amount");
  const alreadyRecorded=(existingIncome||[]).reduce((sum:number,row:any)=>sum+(Number(row.amount)||0),0);
