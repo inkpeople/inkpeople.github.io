@@ -2015,4 +2015,22 @@ try{render();if(tg&&tg.initData)syncAppointments()}catch(err){console.error('TAT
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA service worker:",err)));
   }
 })();
-</script></body></html>
+</script>
+<style id="tm-client-photo-final-override-140">
+/* FINAL PHOTO SIZE FIX: override legacy ultra-compact rules with matching specificity */
+#view #clientList>button.client-row>.client-photo{
+ width:66px!important;height:66px!important;min-width:66px!important;max-width:66px!important;
+ min-height:66px!important;max-height:66px!important;flex:0 0 66px!important;
+ border-radius:15px!important;object-fit:cover!important;
+}
+#view #clientList>button.client-row>.client-photo img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+@media(max-width:420px){
+ #view #clientList>button.client-row>.client-photo{
+  width:60px!important;height:60px!important;min-width:60px!important;max-width:60px!important;
+  min-height:60px!important;max-height:60px!important;flex:0 0 60px!important;
+ }
+}
+</style>
+</body></html>
