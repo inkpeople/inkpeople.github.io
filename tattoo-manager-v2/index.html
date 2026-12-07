@@ -2034,33 +2034,59 @@ try{render();if(tg&&tg.initData)syncAppointments()}catch(err){console.error('TAT
 }
 </style>
 
-<style id="tm-client-photo-final-override-141">
-/* v141: enlarge actual client-list photo and reserve enough room for it */
+<style id="tm-client-photo-final-override-142">
+/* v142: grid columns prevent client text from overlapping the photo */
 html body #view #clientList button.client-row{
-  display:flex!important;align-items:center!important;gap:14px!important;
-  height:auto!important;min-height:112px!important;max-height:none!important;
-  flex:0 0 auto!important;padding:12px 14px!important;box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:82px minmax(0,1fr) 20px!important;
+  align-items:center!important;column-gap:14px!important;
+  width:100%!important;height:auto!important;min-height:112px!important;max-height:none!important;
+  padding:12px 14px!important;box-sizing:border-box!important;overflow:hidden!important;
 }
 html body #view #clientList button.client-row > span.client-photo{
+  grid-column:1!important;grid-row:1!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;z-index:1!important;
   width:82px!important;height:82px!important;min-width:82px!important;max-width:82px!important;
-  min-height:82px!important;max-height:82px!important;flex:0 0 82px!important;
-  overflow:hidden!important;border-radius:16px!important;box-sizing:border-box!important;
+  min-height:82px!important;max-height:82px!important;
+  margin:0!important;flex:none!important;overflow:hidden!important;
+  border-radius:16px!important;box-sizing:border-box!important;
 }
 html body #view #clientList button.client-row > span.client-photo img{
   display:block!important;width:100%!important;height:100%!important;min-width:100%!important;
   min-height:100%!important;object-fit:cover!important;border-radius:inherit!important;
 }
 html body #view #clientList button.client-row > span.client-row-main{
-  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:100%!important;
-  overflow:hidden!important;white-space:normal!important;
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;position:relative!important;z-index:2!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
 }
 html body #view #clientList button.client-row > span.client-row-main b,
 html body #view #clientList button.client-row > span.client-row-main small{
-  display:block!important;max-width:100%!important;overflow-wrap:anywhere!important;
+  display:block!important;position:static!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;
 }
 html body #view #clientList button.client-row > span.row-chevron{
-  flex:0 0 20px!important;width:20px!important;min-width:20px!important;
+  grid-column:3!important;grid-row:1!important;
+  position:static!important;z-index:2!important;
+  width:20px!important;min-width:20px!important;max-width:20px!important;
+  margin:0!important;
+}
+@media(max-width:420px){
+ html body #view #clientList button.client-row{
+  grid-template-columns:76px minmax(0,1fr) 18px!important;column-gap:10px!important;
+  min-height:100px!important;padding:10px!important;
+ }
+ html body #view #clientList button.client-row > span.client-photo{
+  width:76px!important;height:76px!important;min-width:76px!important;max-width:76px!important;
+  min-height:76px!important;max-height:76px!important;
+ }
+ html body #view #clientList button.client-row > span.row-chevron{
+  width:18px!important;min-width:18px!important;max-width:18px!important;
+ }
 }
 </style>
 </body></html>
