@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="169">
+<meta charset="utf-8"><meta name="tm-version" content="170">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1611,9 +1611,9 @@ function renderNotificationCenter(){
  const d=notificationCenterData;if(!d)return;const box=$('#notificationCenterContent');if(!box)return;
  const q=d.queue||[],a=d.attempts||[],n=d.notifications||[];
  const waiting=q.filter(x=>['queued','sending'].includes(x.status)).length,failed=q.filter(x=>x.status==='failed').length,sent=n.filter(x=>x.status==='sent').length;
- const statusLabel=s=>({queued:'В очереди',sending:'Отправляется',sent:'Доставлено',failed:'Ошибка',cancelled:'Отменено'}[s]||s||'—');
+ const statusLabel=s=>({queued:'В очереди',sending:'Отправляется',sent:'Отправлено',failed:'Ошибка',cancelled:'Отменено'}[s]||s||'—');
  box.innerHTML='<div class="stats"><div class="stat"><label>Ожидают отправки</label><strong>'+waiting+'</strong><em>В очереди</em></div><div class="stat"><label>Ошибки</label><strong>'+failed+'</strong><em>Требуют внимания</em></div><div class="stat"><label>Успешные отправки</label><strong>'+sent+'</strong><em>По журналу уведомлений</em></div><div class="stat"><label>Попытки доставки</label><strong>'+a.length+'</strong><em>История каналов и ошибок</em></div></div>'+
- '<section class="panel"><div class="panelhead"><b>Автоматическая доставка</b><button class="secondary" id="refreshNotificationCenter">Обновить</button></div><div class="muted" style="font-size:12px;line-height:1.5">Сначала используется выбранный канал клиента. При ошибке система пробует второй подключённый канал. Временные сбои повторяются автоматически до 3 попыток. Если доставка окончательно не удалась, мастер получает сообщение в Telegram.</div></section>'+
+ '<section class="panel"><div class="panelhead"><b>Автоматическая доставка</b><button class="secondary" id="refreshNotificationCenter">Обновить</button></div><div class="muted" style="font-size:12px;line-height:1.5">Сначала используется выбранный канал клиента. При ошибке система пробует второй подключённый канал. Временные сбои повторяются автоматически до 3 попыток. Если доставка окончательно не удалась, мастер получает сообщение в Telegram. Статус «Отправлено» означает, что Telegram или VK приняли сообщение; подтвердить прочтение клиентом эти платформы не позволяют.</div></section>'+
  '<section class="panel"><div class="panelhead"><b>Очередь и ошибки</b><span class="tag '+(failed?'red':waiting?'yellow':'green')+'">'+(failed?failed+' ошибок':waiting?waiting+' ожидают':'Нет проблем')+'</span></div>'+
  (q.length?q.slice(0,40).map(x=>'<div class="listitem" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(x.full_name||'Системное уведомление')+'</b><span class="tag '+(x.status==='sent'?'green':x.status==='failed'?'red':'yellow')+'">'+esc(statusLabel(x.status))+'</span></div><div class="muted" style="font-size:11px;margin-top:4px">'+esc(x.message_type||'Уведомление')+' · '+esc(String(x.channel||'').toUpperCase())+' · попыток: '+Number(x.attempt_count||0)+'</div><div style="font-size:12px;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(String(x.message_text||'').slice(0,260))+'</div>'+(x.last_error?'<div class="health-error" style="margin-top:8px">'+esc(x.last_error)+'</div>':'')+(x.status==='failed'?'<button class="secondary" data-retry-notification="'+esc(x.id)+'" style="margin-top:9px">Повторить отправку</button>':'')+(x.status==='queued'||x.status==='failed'?'<button class="secondary" data-delete-notification="'+esc(x.id)+'" style="margin-top:9px;margin-left:8px;color:var(--danger,#d44)">Удалить</button>':'')+'</div>').join(''):'<div class="empty">Очередь пуста</div>')+'</section>'+
  '<section class="panel"><div class="panelhead"><b>История попыток</b><span class="muted">'+a.length+' записей</span></div>'+
