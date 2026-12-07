@@ -484,7 +484,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
    return out({ok:true,review_url:saved?.[0]?.review_url||null});
   }
 
-  if(["create_project","update_project","delete_project","upload_project_image","set_project_session"].includes(String(b.action||""))){
+  if(["create_project","update_project","delete_project","upload_project_image","set_project_session","add_project_history","upload_project_history_image","update_project_healing"].includes(String(b.action||""))){
    const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
    if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);
    const studioId=own[0].id,action=String(b.action);
@@ -495,7 +495,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     if(price!==null&&(!Number.isFinite(price)||price<0||price>100000000))return out({error:"INVALID_PROJECT_PRICE"},400);
     if(clientId){const c=await db("tm_clients?id=eq."+encodeURIComponent(clientId)+"&studio_id=eq."+studioId+"&select=id");if(!c?.length)return out({error:"CLIENT_NOT_FOUND"},404);}
     const plannedCount=Number(b.planned_sessions_count??1);if(!Number.isInteger(plannedCount)||plannedCount<1||plannedCount>50)return out({error:"INVALID_PLANNED_SESSIONS_COUNT"},400);
-    const payload={title,client_id:clientId,description:String(b.description||"").slice(0,8000),body_placement:String(b.body_placement||"").slice(0,160),price,status,updated_at:new Date().toISOString()};
+    const payload={title,client_id:clientId,description:String(b.description||"").slice(0,8000),body_placement:String(b.body_placement||"").slice(0,160),dimensions:String(b.dimensions||"").slice(0,80),healing_stage:String(b.healing_stage||"not_started").slice(0,40),healing_notes:String(b.healing_notes||"").slice(0,2000),price,status,updated_at:new Date().toISOString()};
     if(action==="create_project"){
      const rows=await db("tm_projects",{method:"POST",body:JSON.stringify([{...payload,studio_id:studioId,completion_percent:0}])});
      const project=rows?.[0];if(!project)return out({error:"PROJECT_CREATE_FAILED"},500);
@@ -521,6 +521,32 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const percent=finalSessions?.length?Math.round(finalSessions.filter((x:any)=>x.completed).length/finalSessions.length*100):0;
     const finalProject=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({completion_percent:percent,updated_at:new Date().toISOString()})});
     return out({ok:true,project:{...finalProject?.[0],sessions:finalSessions||[],completion_percent:percent}});
+   }
+   if(action==="update_project_healing"){
+    const id=String(b.id||""),stage=String(b.healing_stage||"");
+    if(!id||!["not_started","fresh","peeling","healing","healed","needs_check"].includes(stage))return out({error:"INVALID_HEALING_STAGE"},400);
+    const found=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=id");
+    if(!found?.length)return out({error:"PROJECT_NOT_FOUND"},404);
+    const rows=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({healing_stage:stage,healing_notes:String(b.healing_notes||"").slice(0,2000),updated_at:new Date().toISOString()})});
+    return out({ok:true,project:rows?.[0]||null});
+   }
+   if(action==="add_project_history"||action==="upload_project_history_image"){
+    const id=String(b.project_id||b.id||""),eventType=String(b.event_type||"note");
+    const allowed=["before_photo","after_photo","sketch","session","healing","correction","note"];
+    if(!id||!allowed.includes(eventType))return out({error:"INVALID_PROJECT_HISTORY"},400);
+    const project=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=id,client_id");
+    if(!project?.length)return out({error:"PROJECT_NOT_FOUND"},404);
+    let filePath:string|null=null,mime:string|null=null;
+    if(action==="upload_project_history_image"){
+     mime=String(b.mime_type||"");if(!["image/jpeg","image/png","image/webp"].includes(mime))return out({error:"INVALID_PROJECT_IMAGE"},400);
+     const encoded=String(b.image_base64||"").split(",").pop()||"";if(!encoded||encoded.length>11200000)return out({error:"IMAGE_TOO_LARGE"},413);
+     let bytes:Uint8Array;try{const binary=atob(encoded);if(binary.length>8388608)return out({error:"IMAGE_TOO_LARGE"},413);bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));}catch{return out({error:"INVALID_IMAGE_DATA"},400);}
+     const ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";filePath=studioId+"/projects/"+id+"/history/"+crypto.randomUUID()+"."+ext;
+     await storageRequest("object/tm-client-references/"+filePath,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
+    }
+    const rows=await db("tm_project_history",{method:"POST",body:JSON.stringify([{studio_id:studioId,project_id:id,event_type:eventType,event_date:/^\d{4}-\d{2}-\d{2}$/.test(String(b.event_date||""))?String(b.event_date):new Date().toISOString().slice(0,10),title:String(b.title||"").slice(0,180),notes:String(b.notes||"").slice(0,3000),details:b.details&&typeof b.details==="object"?b.details:{},file_path:filePath,mime_type:mime,visible_to_client:b.visible_to_client!==false}])});
+    const row=rows?.[0];if(!row)return out({error:"PROJECT_HISTORY_SAVE_FAILED"},500);
+    return out({ok:true,history:row});
    }
    if(action==="set_project_session"){
     const projectId=String(b.id||""),sessionId=String(b.session_id||"");
@@ -977,6 +1003,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    const pendingReferrals=(referralRows||[]).filter((r:any)=>r.status==="pending").map((r:any)=>{const referred=(c||[]).find((x:any)=>String(x.id)===String(r.referred_client_id));const inviter=(c||[]).find((x:any)=>String(x.id)===String(r.referrer_client_id));const appointment=(a||[]).find((x:any)=>String(x.id)===String(r.referred_appointment_id));return {...r,referrer_client_name:inviter?.full_name||"Клиент",referred_client_name:referred?.full_name||appointment?.client_name||"Новый клиент",appointment_date:appointment?.requested_date||null,appointment_time:appointment?.requested_time||null};});
    const clientTelegramIds=[...new Set((c||[]).map((x:any)=>Number(x.telegram_user_id)).filter((id:number)=>Number.isSafeInteger(id)&&id>0))];const telegramProfiles=clientTelegramIds.length?await db("tm_user_profiles?telegram_user_id=in.("+clientTelegramIds.join(",")+")&select=telegram_user_id,username"):[];const telegramUsernameById=new Map((telegramProfiles||[]).map((p:any)=>[String(p.telegram_user_id),String(p.username||"").replace(/^@/,"")]));
    const enrichedClients=(c||[]).map((x:any)=>{const visits=(a||[]).filter((v:any)=>v.client_id===x.id);const last=visits.map((v:any)=>v.requested_date).filter(Boolean).sort().pop()||null;const earnedBalance=(earnedReferralRewards||[]).filter((r:any)=>String(r.referrer_client_id)===String(x.id)).reduce((sum:number,r:any)=>sum+(Number(r.reward_amount)||0),0);const clientTransactions=(referralTransactions||[]).filter((r:any)=>String(r.client_id)===String(x.id));const creditedBalance=clientTransactions.filter((r:any)=>r.transaction_type==="credited").reduce((sum:number,r:any)=>sum+(Number(r.amount)||0),0);const redeemedBalance=clientTransactions.filter((r:any)=>r.transaction_type==="redeemed").reduce((sum:number,r:any)=>sum+(Number(r.amount)||0),0);const referralDiscountAvailable=Math.max(0,earnedBalance+creditedBalance-redeemedBalance);return {...x,is_online:!!x.last_seen_at&&(Date.now()-new Date(x.last_seen_at).getTime())<180000,referral_discount_available:referralDiscountAvailable,referral_history:[...(referralRows||[]).filter((r:any)=>String(r.referrer_client_id)===String(x.id)&&r.status==="earned").map((r:any)=>({...r,history_type:"earned"})),...(referralTransactions||[]).filter((r:any)=>String(r.client_id)===String(x.id)).map((r:any)=>({id:r.id,status:r.transaction_type||"redeemed",history_type:r.transaction_type||"redeemed",reward_amount:Math.abs(Number(r.amount)||0),note:r.note||null,created_at:r.created_at}))].sort((a:any,b:any)=>String(b.created_at||b.earned_at||b.redeemed_at||"").localeCompare(String(a.created_at||a.earned_at||a.redeemed_at||""))),telegram_photo:x.telegram_user_id?photos[String(x.telegram_user_id)]||null:null,telegram_username:x.telegram_user_id?telegramUsernameById.get(String(x.telegram_user_id))||null:null,visits:visits.length,last_visit:last,gallery:gallery.filter((g:any)=>g.client_id===x.id),references:clientReferences.filter((g:any)=>g.client_id===x.id)};});
+   const projectHistoryRows=await db("tm_project_history?studio_id=eq."+studioId+"&select=*&order=event_date.desc,created_at.desc");
    const projectRows=await db("tm_projects?studio_id=eq."+studioId+"&select=*&order=updated_at.desc");
    const projects=await Promise.all((projectRows||[]).map(async(p:any)=>{
     const signedImages=await Promise.all((Array.isArray(p.images)?p.images:[]).map(async(path:string)=>{
@@ -984,7 +1011,8 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
     }));
     const sessions=await db("tm_project_sessions?project_id=eq."+encodeURIComponent(p.id)+"&studio_id=eq."+studioId+"&select=*&order=session_number.asc");
     const sessionRows=sessions||[],completionPercent=sessionRows.length?Math.round(sessionRows.filter((x:any)=>x.completed).length/sessionRows.length*100):0;
-    return {...p,sessions:sessionRows,completion_percent:completionPercent,images:signedImages.filter(Boolean),client_name:(c||[]).find((x:any)=>x.id===p.client_id)?.full_name||null};
+    const history=await Promise.all((projectHistoryRows||[]).filter((h:any)=>String(h.project_id)===String(p.id)).map(async(h:any)=>({...h,url:h.file_path?await cachedSignedUrl("tm-client-references",h.file_path):null})));
+    return {...p,sessions:sessionRows,history,completion_percent:completionPercent,images:signedImages.filter(Boolean),client_name:(c||[]).find((x:any)=>x.id===p.client_id)?.full_name||null};
    }));
    return out({role:"master",studio:s[0],clients:enrichedClients,pendingReferrals,appointments:enrichedAppointments,calendarEvents,tasks,financeTransactions,financePlans,financePayments,inventoryItems,inventoryMovements,projects});
   }
@@ -1014,10 +1042,13 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const gallery=await Promise.all((galleryRows||[]).map(async(g:any)=>{const signedUrl=await cachedSignedUrl("tm-client-gallery",g.file_path);return {id:g.id,caption:g.caption,mime_type:g.mime_type,created_at:g.created_at,url:signedUrl};}));
   const clientReferenceRows=allowedClientIds.length?await db("tm_client_references?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,studio_id,file_path,mime_type,comment,created_at&order=created_at.desc"): [];
   const clientReferences=await Promise.all((clientReferenceRows||[]).map(async(g:any)=>{const signedUrl=await cachedSignedUrl("tm-client-references",g.file_path);return {id:g.id,comment:g.comment,created_at:g.created_at,url:signedUrl};}));
+  const clientProjectRows=allowedClientIds.length?await db("tm_projects?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,studio_id,client_id,title,description,body_placement,dimensions,price,status,healing_stage,healing_notes,completion_percent,created_at,updated_at&order=updated_at.desc"): [];
+  const allClientHistory=clientProjectRows.length?await db("tm_project_history?project_id=in.("+clientProjectRows.map((x:any)=>encodeURIComponent(String(x.id))).join(",")+")&visible_to_client=eq.true&select=id,project_id,event_type,event_date,title,notes,details,file_path,mime_type,created_at&order=event_date.desc,created_at.desc"): [];
+  const clientProjects=await Promise.all((clientProjectRows||[]).map(async(p:any)=>({...p,history:await Promise.all((allClientHistory||[]).filter((h:any)=>String(h.project_id)===String(p.id)).map(async(h:any)=>({...h,url:h.file_path?await cachedSignedUrl("tm-client-references",h.file_path):null}))) })));
   const referralRewards=await db("tm_referrals?referrer_telegram_user_id=eq."+user.id+"&status=in.(earned,redeemed)&select=id,reward_amount,status,earned_at,created_at&order=earned_at.asc");
   const referralTransactions=allowedClientIds.length?await db("tm_referral_transactions?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,transaction_type,amount,note,created_at&order=created_at.desc"): [];
   const clientReferralHistory=[...(referralRewards||[]).map((r:any)=>({...r,type:"earned"})),...(referralTransactions||[]).map((r:any)=>({id:r.id,type:r.transaction_type||"redeemed",reward_amount:Math.abs(Number(r.amount)||0),note:r.note||null,created_at:r.created_at}))];
-  return out({role:"client",profile:p?.[0]||null,studios,appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,referralRewards:clientReferralHistory});
+  return out({role:"client",profile:p?.[0]||null,studios,appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,projects:clientProjects,referralRewards:clientReferralHistory});
  }
  if(req.method==="DELETE"){
    const raw=await req.text();const b=raw?JSON.parse(raw):{};const id=String(b.id||new URL(req.url).searchParams.get("id")||"");
