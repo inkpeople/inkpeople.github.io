@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="89"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="tm-version" content="90"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER — Кабинет клиента</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -309,7 +309,7 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  <div id="clientDashboardContent"><div class="muted">Загружаем информацию о записи…</div></div>
 </div>
 <div class="card" id="clientReferralBalance" style="margin-top:12px"><div class="eyebrow">РЕФЕРАЛЬНЫЙ БАЛАНС</div><div style="font-size:30px;font-weight:800;margin-top:6px">0 ₽</div><div class="muted" style="font-size:11px">Начисляется по 3 000 ₽ за каждого приглашённого друга после его завершённого сеанса.</div></div>
-<div class="card master"><div class="masterpic"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span></div><div><h3 id="homeMasterName">Загрузка списка мастеров…</h3><div class="muted" id="homeMasterCity">Выберите мастера для записи</div><span class="badge">● Профиль мастера</span></div></div>
+<div class="sectionhead"><h2>Ваш мастер</h2><button class="link" type="button" onclick="show(\'booking\')">Сменить →</button></div><div id="homeMasterCard" class="tm-master-card-host"><div class="muted">Загружаем профиль мастера…</div></div>
 <div class="card" id="referralCard">
 <div class="eyebrow">ПРИГЛАШАЙТЕ ДРУЗЕЙ</div>
 <h3 style="margin:7px 0 6px;font-size:17px">Получайте 3 000 ₽ на баланс</h3>
@@ -378,7 +378,7 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 <button class="primary" onclick="show('home')">Вернуться на главную</button>
 </section>
 <section id="booking" class="hidden"><div class="eyebrow">НОВАЯ ЗАПИСЬ</div><h1>Расскажите о своей идее</h1><div class="card">
-<label class="field"><span>Мастер</span><select id="masterSelect"><option value="">Загрузка мастеров…</option></select></label><label class="field"><span>Как к вам обращаться</span><input id="name" placeholder="Ваше имя"></label>
+<label class="field"><span>Мастер</span><select id="masterSelect" style="display:none" aria-hidden="true"><option value="">Выберите мастера</option></select></label><div class="tm-master-picker-head"><b>Выберите специалиста</b><small>Посмотрите профиль и контакты перед записью</small></div><div id="masterPickerList" class="tm-master-picker-list"><div class="muted">Загружаем мастеров…</div></div><label class="field"><span>Как к вам обращаться</span><input id="name" placeholder="Ваше имя"></label>
 <label class="field"><span>Контакт для связи</span><input id="contact" placeholder="@username или телефон"></label>
 <label class="field"><span>Что планируете?</span><select id="kind"><option>Новая татуировка</option><option>Продолжение существующей работы</option><option>Консультация и разработка эскиза</option><option>Коррекция</option></select></label>
 <label class="field"><span>Зона и размер</span><input id="zone" placeholder="Например: предплечье, 15 см"></label>
@@ -587,7 +587,24 @@ async function submitBooking(){
  }finally{button.disabled=false;button.textContent='Отправить заявку мастеру'}
 }
 let availableStudios=[];
-function updateStudioDisplay(){const select=document.getElementById('masterSelect');const studio=availableStudios.find(x=>x.id===select.value)||null;const title=document.getElementById('homeMasterName');const city=document.getElementById('homeMasterCity');if(studio){title.textContent=studio.artist_name||studio.studio_name||'Мастер';city.textContent=[studio.city,studio.studio_name].filter(Boolean).join(' · ')}else{title.textContent='Пока нет доступных мастеров';city.textContent='Список мастеров появится после регистрации'}}
+function updateStudioDisplay(){
+ const select=document.getElementById('masterSelect'),studio=availableStudios.find(x=>String(x.id)===String(select?.value))||null,box=document.getElementById('homeMasterCard');
+ if(box)box.innerHTML=studio?masterCardHtml(studio,true):'<div class="tm-master-empty">Мастер пока не выбран.<br><button class="secondary" type="button" onclick="show(\'booking\')">Выбрать мастера</button></div>';
+ renderMasterPicker();
+}
+function masterInitials(s){return String(s.artist_name||s.studio_name||'М').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'М'}
+function masterCardHtml(s,selected){
+ const name=s.artist_name||s.studio_name||'Мастер',photo=s.photo_url?'<img src="'+escapeHtml(s.photo_url)+'" alt="" loading="lazy">':escapeHtml(masterInitials(s));
+ const socials=(s.telegram_url?'<a class="tm-master-social tm-tg" href="'+escapeHtml(s.telegram_url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>➤</b><span>Telegram</span></a>':'')+(s.vk_url?'<a class="tm-master-social tm-vk" href="'+escapeHtml(s.vk_url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>VK</b><span>ВКонтакте</span></a>':'');
+ return '<article class="tm-master-option '+(selected?'is-selected':'')+'"><div class="tm-master-option-top"><div class="tm-master-photo">'+photo+'</div><div class="tm-master-info"><h3>'+escapeHtml(name)+'</h3><p>'+escapeHtml(s.city||'Город не указан')+'</p><small>'+(selected?'Выбран для ваших записей':'Индивидуальный мастер')+'</small></div><span class="tm-master-check">'+(selected?'✓':'')+'</span></div><div class="tm-master-socials">'+(socials||'<span class="tm-master-no-social">Контакты пока не добавлены</span>')+'</div><button type="button" class="tm-master-select" data-select-master="'+escapeHtml(s.id)+'">'+(selected?'Выбран':'Выбрать этого мастера')+'</button></article>';
+}
+function renderMasterPicker(){
+ const box=document.getElementById('masterPickerList'),select=document.getElementById('masterSelect');if(!box||!select)return;
+ const chosen=String(select.value||'');
+ box.innerHTML=availableStudios.length?availableStudios.map(s=>masterCardHtml(s,String(s.id)===chosen)).join(''):'<div class="tm-master-empty">Пока нет мастеров, доступных для записи.</div>';
+}
+document.addEventListener('click',function(e){const button=e.target.closest('[data-select-master]');if(!button)return;const id=button.getAttribute('data-select-master'),select=document.getElementById('masterSelect');if(!select||!availableStudios.some(s=>String(s.id)===String(id)))return;select.value=id;updateStudioDisplay();});
+
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='masterSelect')updateStudioDisplay()});
 let clientCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 function renderClientCalendar(appointments,events,masters){
@@ -732,4 +749,18 @@ pingClientPresence();setInterval(pingClientPresence,60000);document.addEventList
 #clientNav>.nav-extra>button .icon svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 #clientNav>.nav-extra>button.active .icon{color:#ff647a!important}
 </style>
-</body></html>
+<style id="tm-master-picker-cards-90">
+.tm-master-picker-head{display:flex;flex-direction:column;gap:3px;margin:12px 0 8px}.tm-master-picker-head b{font-size:14px}.tm-master-picker-head small{font-size:11px;color:var(--muted)}
+.tm-master-picker-list{display:grid;gap:12px;margin:8px 0 16px}
+.tm-master-option{padding:14px;border:1px solid #393342;border-radius:19px;background:linear-gradient(145deg,#211e29,#15141b);box-shadow:0 10px 24px #0003;transition:border-color .18s,background .18s}
+.tm-master-option.is-selected{border-color:#9b83ff;background:radial-gradient(ellipse at 100% 0%,#8b5cf622,transparent 48%),linear-gradient(145deg,#292034,#17151e)}
+.tm-master-option-top{display:flex;align-items:center;gap:12px;min-width:0}
+.tm-master-photo{width:66px;height:66px;flex:0 0 66px;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#9b83ff,#e0202b);color:white;font-size:21px;font-weight:850;border:1px solid #ffffff22}
+.tm-master-photo img{width:100%;height:100%;object-fit:cover}
+.tm-master-info{min-width:0;flex:1}.tm-master-info h3{margin:0 0 4px;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.tm-master-info p{margin:0;color:#c0bac9;font-size:12px}.tm-master-info small{display:block;color:#9e96aa;font-size:10px;margin-top:5px}
+.tm-master-check{width:25px;height:25px;flex:0 0 25px;border:1px solid #5b5365;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}.is-selected .tm-master-check{background:#8b5cf6;border-color:#a78bfa}
+.tm-master-socials{display:flex;gap:8px;margin-top:13px}.tm-master-social{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:9px 7px;border:1px solid #3c3747;border-radius:12px;color:#eee;text-decoration:none;background:#ffffff06}.tm-master-social b{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#229ed922;color:#55c7f5;font-size:14px}.tm-master-social.tm-vk b{background:#4b7bec22;color:#8eb1ff;font-size:11px}.tm-master-social span{font-size:11px}.tm-master-no-social{color:#8e8797;font-size:11px;padding:8px 2px}
+.tm-master-select{width:100%;margin-top:12px;padding:11px 12px;border:1px solid #6c548b;border-radius:12px;background:#8b5cf61c;color:#e8dcff;font-size:12px;font-weight:800}.is-selected .tm-master-select{background:linear-gradient(100deg,#8b5cf6,#b14b91);border-color:transparent;color:#fff}
+.tm-master-card-host .tm-master-option{margin:0}.tm-master-empty{padding:16px;border:1px dashed #50475b;border-radius:15px;color:#aaa1b4;font-size:12px;line-height:1.6}
+@media(max-width:380px){.tm-master-photo{width:58px;height:58px;flex-basis:58px}.tm-master-option{padding:12px}}
+</style></body></html>
