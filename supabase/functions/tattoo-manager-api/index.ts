@@ -87,6 +87,23 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
  const user=await telegramUser(req.headers.get("x-telegram-init-data")||"");
  if(req.method==="POST"){
   const b=await req.json();
+  if(b.action==="client_approve_project_sketch"){
+   if(req.headers.get("x-tm-role")!=="client")return out({error:"CLIENT_ROLE_REQUIRED"},403);
+   const projectId=String(b.project_id||"");if(!projectId)return out({error:"PROJECT_ID_REQUIRED"},400);
+   const linked=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id");
+   if(!linked?.length)return out({error:"CLIENT_NOT_LINKED"},403);
+   const projects=await db("tm_projects?id=eq."+encodeURIComponent(projectId)+"&select=id,studio_id,client_id,title,status");
+   const project=projects?.[0];if(!project)return out({error:"PROJECT_NOT_FOUND"},404);
+   const owns=linked.some((c:any)=>String(c.id)===String(project.client_id)&&String(c.studio_id)===String(project.studio_id));
+   if(!owns)return out({error:"PROJECT_NOT_OWNED_BY_CLIENT"},403);
+   if(project.status==="approved")return out({ok:true,already_approved:true});
+   if(project.status!=="sketch")return out({error:"PROJECT_NOT_AWAITING_SKETCH_APPROVAL"},409);
+   const rows=await db("tm_projects?id=eq."+encodeURIComponent(projectId)+"&studio_id=eq."+encodeURIComponent(String(project.studio_id))+"&client_id=eq."+encodeURIComponent(String(project.client_id))+"&status=eq.sketch",{method:"PATCH",body:JSON.stringify({status:"approved",updated_at:new Date().toISOString()})});
+   if(!rows?.length)return out({error:"PROJECT_APPROVAL_CONFLICT"},409);
+   const studio=await db("tm_studios?id=eq."+encodeURIComponent(String(project.studio_id))+"&select=owner_telegram_user_id");
+   if(studio?.[0]?.owner_telegram_user_id)await notifyTelegram(studio[0].owner_telegram_user_id,"✅ Клиент утвердил эскиз проекта «"+String(project.title||"Тату-проект")+"».","master");
+   return out({ok:true,project:rows[0]});
+  }
   if(b.action==="client_presence_ping"){
    const linked=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id");
    const seenAt=new Date().toISOString();
@@ -501,6 +518,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
      const project=rows?.[0];if(!project)return out({error:"PROJECT_CREATE_FAILED"},500);
      const sessions=Array.from({length:plannedCount},(_,i)=>({studio_id:studioId,project_id:project.id,session_number:i+1,completed:false}));
      await db("tm_project_sessions",{method:"POST",body:JSON.stringify(sessions)});
+     if(clientId)await notifyClient(String(studioId),clientId,null,"🧩 Мастер создал для вас тату-проект «"+title+"». Откройте кабинет клиента, чтобы посмотреть стоимость, этапы и детали проекта.").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
      return out({ok:true,project:{...project,sessions,completion_percent:0}});
     }
     const id=String(b.id||"");if(!id)return out({error:"PROJECT_ID_REQUIRED"},400);
@@ -520,6 +538,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const finalSessions=await db("tm_project_sessions?project_id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=*&order=session_number.asc");
     const percent=finalSessions?.length?Math.round(finalSessions.filter((x:any)=>x.completed).length/finalSessions.length*100):0;
     const finalProject=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({completion_percent:percent,updated_at:new Date().toISOString()})});
+    if(clientId)await notifyClient(String(studioId),clientId,null,"✏️ Мастер обновил данные вашего тату-проекта «"+title+"». Стоимость, этапы или параметры могли измениться — подробности в кабинете клиента.").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,project:{...finalProject?.[0],sessions:finalSessions||[],completion_percent:percent}});
    }
    if(action==="update_project_healing"){
@@ -528,6 +547,8 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const found=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=id");
     if(!found?.length)return out({error:"PROJECT_NOT_FOUND"},404);
     const rows=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({healing_stage:stage,healing_notes:String(b.healing_notes||"").slice(0,2000),updated_at:new Date().toISOString()})});
+    const p=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=client_id,title");
+    if(p?.[0]?.client_id)await notifyClient(String(studioId),String(p[0].client_id),null,"🩹 Мастер обновил информацию о стадии заживления проекта «"+String(p[0].title||"Тату-проект")+"».").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,project:rows?.[0]||null});
    }
    if(action==="add_project_history"||action==="upload_project_history_image"){
@@ -546,6 +567,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     }
     const rows=await db("tm_project_history",{method:"POST",body:JSON.stringify([{studio_id:studioId,project_id:id,event_type:eventType,event_date:/^\d{4}-\d{2}-\d{2}$/.test(String(b.event_date||""))?String(b.event_date):new Date().toISOString().slice(0,10),title:String(b.title||"").slice(0,180),notes:String(b.notes||"").slice(0,3000),details:b.details&&typeof b.details==="object"?b.details:{},file_path:filePath,mime_type:mime,visible_to_client:b.visible_to_client!==false}])});
     const row=rows?.[0];if(!row)return out({error:"PROJECT_HISTORY_SAVE_FAILED"},500);
+    if(project[0].client_id&&row.visible_to_client===true)await notifyClient(String(studioId),String(project[0].client_id),null,"📸 В вашем тату-проекте появилось новое обновление: "+String(row.title||({sketch:"добавлен эскиз",session:"обновлён сеанс",correction:"добавлена коррекция",healing:"обновлена информация о заживлении",after_photo:"добавлено фото результата"}[eventType]||"добавлена запись"))+". Откройте кабинет клиента, чтобы посмотреть подробности.").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,history:row});
    }
    if(action==="set_project_session"){
@@ -559,6 +581,8 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const sessions=await db("tm_project_sessions?project_id=eq."+encodeURIComponent(projectId)+"&studio_id=eq."+studioId+"&select=*&order=session_number.asc");
     const percent=sessions?.length?Math.round(sessions.filter((x:any)=>x.completed).length/sessions.length*100):0;
     await db("tm_projects?id=eq."+encodeURIComponent(projectId)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({completion_percent:percent,updated_at:new Date().toISOString()})});
+    const p=await db("tm_projects?id=eq."+encodeURIComponent(projectId)+"&studio_id=eq."+studioId+"&select=client_id,title");
+    if(p?.[0]?.client_id)await notifyClient(String(studioId),String(p[0].client_id),null,(b.completed?"✅":"↩️")+" Обновлён прогресс проекта «"+String(p[0].title||"Тату-проект")+"»: "+percent+"% готовности.").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,sessions:sessions||[],completion_percent:percent});
    }
    if(action==="delete_project"){
@@ -566,6 +590,8 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const found=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=id,images");
     if(!found?.length)return out({error:"PROJECT_NOT_FOUND"},404);
     for(const path of (Array.isArray(found[0].images)?found[0].images:[])){if(typeof path==="string")await storageRequest("object/tm-client-references/"+path,{method:"DELETE"}).catch(()=>{});}
+    const projectInfo=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=client_id,title");
+    if(projectInfo?.[0]?.client_id)await notifyClient(String(studioId),String(projectInfo[0].client_id),null,"Проект «"+String(projectInfo[0].title||"Тату-проект")+"» удалён мастером.").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"DELETE"});
     return out({ok:true});
    }
@@ -581,6 +607,8 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
     const images=[...(Array.isArray(found[0].images)?found[0].images:[]),path];
     const rows=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({images,updated_at:new Date().toISOString()})});
+    const project=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=client_id,title");
+    if(project?.[0]?.client_id)await notifyClient(String(studioId),String(project[0].client_id),null,"📷 Мастер добавил фотографию в проект «"+String(project[0].title||"Тату-проект")+"».").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,project:rows?.[0]||null});
    }
   }
