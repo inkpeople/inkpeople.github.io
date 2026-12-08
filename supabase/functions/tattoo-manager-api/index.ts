@@ -1037,7 +1037,21 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const appointmentsById=new Map<string,any>();for(const x of [...(directAppointments||[]),...(linkedAppointments||[])])appointmentsById.set(String(x.id),x);
   const a=[...appointmentsById.values()].sort((x:any,y:any)=>String(y.created_at||"").localeCompare(String(x.created_at||"")));
   const p=await db("tm_user_profiles?telegram_user_id=eq."+user.id+"&select=telegram_user_id,username,first_name,last_name,full_name,preferred_studio_id");
-  const studios=await db("tm_studios?public_booking_enabled=eq.true&select=id,slug,artist_name,studio_name,city,deposit_amount,deposit_method,deposit_recipient,deposit_details&order=artist_name.asc");
+  const studios=await db("tm_studios?public_booking_enabled=eq.true&select=id,slug,artist_name,studio_name,city,owner_telegram_user_id,deposit_amount,deposit_method,deposit_recipient,deposit_details&order=artist_name.asc");
+  const ownerIds=[...new Set((studios||[]).map((x:any)=>Number(x.owner_telegram_user_id)).filter((x:number)=>Number.isSafeInteger(x)&&x>0))];
+  const [publicProfiles,vkAccounts]=await Promise.all([
+   ownerIds.length?db("tm_user_profiles?telegram_user_id=in.("+ownerIds.join(",")+")&select=telegram_user_id,username,full_name,first_name,last_name"):[],
+   (studios||[]).length?db("tm_social_connections?studio_id=in.("+studios.map((x:any)=>encodeURIComponent(String(x.id))).join(",")+")&provider=eq.vk&status=eq.connected&select=studio_id,account_name,external_account_id"): []
+  ]);
+  const publicStudios=await Promise.all((studios||[]).map(async(studio:any)=>{
+   const ownerId=Number(studio.owner_telegram_user_id||0),profile=(publicProfiles||[]).find((x:any)=>Number(x.telegram_user_id)===ownerId);
+   const username=String(profile?.username||"").replace(/^@/,""),vk=(vkAccounts||[]).find((x:any)=>String(x.studio_id)===String(studio.id));
+   const vkId=String(vk?.external_account_id||"");
+   const photoUrl=ownerId?await cachedTelegramPhoto(ownerId,Deno.env.get("TELEGRAM_BOT_TOKEN")||""):null;
+   const vkName=String(vk?.account_name||"").replace(/^@/,"");
+   const vkUrl=/^\\d+$/.test(vkId)?"https://vk.com/id"+vkId:(/^[a-zA-Z0-9_.]+$/.test(vkName)?"https://vk.com/"+vkName:null);
+   return {...studio,telegram_url:username?"https://t.me/"+username:(ownerId?"tg://user?id="+ownerId:null),photo_url:photoUrl,vk_url:vkUrl};
+  }));
   const appointmentLinks=await db("tm_appointments?client_telegram_user_id=eq."+user.id+"&select=client_id,studio_id");
   const allowedClientIds=[...new Set([...(linkedClients||[]).map((x:any)=>x.id),...(appointmentLinks||[]).map((x:any)=>x.client_id).filter(Boolean)])];
   const calendarEvents=allowedClientIds.length?await db("tm_calendar_events?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,studio_id,client_id,event_date,event_time,event_type,name,note&order=event_date.asc,event_time.asc"):[];
@@ -1062,7 +1076,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const referralRewards=await db("tm_referrals?referrer_telegram_user_id=eq."+user.id+"&status=in.(earned,redeemed)&select=id,reward_amount,status,earned_at,created_at&order=earned_at.asc");
   const referralTransactions=allowedClientIds.length?await db("tm_referral_transactions?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,transaction_type,amount,note,created_at&order=created_at.desc"): [];
   const clientReferralHistory=[...(referralRewards||[]).map((r:any)=>({...r,type:"earned"})),...(referralTransactions||[]).map((r:any)=>({id:r.id,type:r.transaction_type||"redeemed",reward_amount:Math.abs(Number(r.amount)||0),note:r.note||null,created_at:r.created_at}))];
-  return out({role:"client",profile:p?.[0]||null,studios,clientStudios:clientStudios||[],appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,projects:clientProjects,referralRewards:clientReferralHistory});
+  return out({role:"client",profile:p?.[0]||null,studios:publicStudios,clientStudios:clientStudios||[],appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,projects:clientProjects,referralRewards:clientReferralHistory});
  }
  if(req.method==="DELETE"){
    const raw=await req.text();const b=raw?JSON.parse(raw):{};const id=String(b.id||new URL(req.url).searchParams.get("id")||"");
