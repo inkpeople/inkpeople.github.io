@@ -1032,8 +1032,8 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const linkedClients=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id");
   if(linkedClients?.length){const seenAt=new Date().toISOString();for(const linked of linkedClients){await db("tm_clients?id=eq."+encodeURIComponent(String(linked.id))+"&studio_id=eq."+encodeURIComponent(String(linked.studio_id)),{method:"PATCH",body:JSON.stringify({last_seen_at:seenAt})});}}
   const linkedClientIds=[...new Set((linkedClients||[]).map((x:any)=>String(x.id)))];
-  const directAppointments=await db("tm_appointments?client_telegram_user_id=eq."+user.id+"&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required&order=created_at.desc");
-  const linkedAppointments=linkedClientIds.length?await db("tm_appointments?client_id=in.("+linkedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required&order=created_at.desc"):[];
+  const directAppointments=await db("tm_appointments?client_telegram_user_id=eq."+user.id+"&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required,duration_minutes&order=created_at.desc");
+  const linkedAppointments=linkedClientIds.length?await db("tm_appointments?client_id=in.("+linkedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required,duration_minutes&order=created_at.desc"):[];
   const appointmentsById=new Map<string,any>();for(const x of [...(directAppointments||[]),...(linkedAppointments||[])])appointmentsById.set(String(x.id),x);
   const a=[...appointmentsById.values()].sort((x:any,y:any)=>String(y.created_at||"").localeCompare(String(x.created_at||"")));
   const p=await db("tm_user_profiles?telegram_user_id=eq."+user.id+"&select=telegram_user_id,username,first_name,last_name,full_name,preferred_studio_id");
@@ -1042,7 +1042,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const allowedClientIds=[...new Set([...(linkedClients||[]).map((x:any)=>x.id),...(appointmentLinks||[]).map((x:any)=>x.client_id).filter(Boolean)])];
   const calendarEvents=allowedClientIds.length?await db("tm_calendar_events?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,studio_id,client_id,event_date,event_time,event_type,name,note&order=event_date.asc,event_time.asc"):[];
   const clientStudioIds=[...new Set([...(a||[]).map((x:any)=>x.studio_id),...(calendarEvents||[]).map((x:any)=>x.studio_id)].filter(Boolean).map((x:any)=>String(x)))];
-  const clientStudios=clientStudioIds.length?await db("tm_studios?id=in.("+clientStudioIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,artist_name,studio_name,owner_telegram_user_id"):[];
+  const clientStudios=clientStudioIds.length?await db("tm_studios?id=in.("+clientStudioIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,artist_name,studio_name,owner_telegram_user_id,deposit_amount,deposit_method,deposit_recipient,deposit_details"):[];
   const masterTelegramIds=[...new Set((clientStudios||[]).map((x:any)=>Number(x.owner_telegram_user_id)).filter((x:number)=>Number.isSafeInteger(x)&&x>0))];
   const masterProfiles=masterTelegramIds.length?await db("tm_user_profiles?telegram_user_id=in.("+masterTelegramIds.join(",")+")&select=telegram_user_id,username,first_name,last_name,full_name"):[];
   const clientMasters=(clientStudios||[]).map((studio:any)=>{
@@ -1062,7 +1062,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const referralRewards=await db("tm_referrals?referrer_telegram_user_id=eq."+user.id+"&status=in.(earned,redeemed)&select=id,reward_amount,status,earned_at,created_at&order=earned_at.asc");
   const referralTransactions=allowedClientIds.length?await db("tm_referral_transactions?client_id=in.("+allowedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,transaction_type,amount,note,created_at&order=created_at.desc"): [];
   const clientReferralHistory=[...(referralRewards||[]).map((r:any)=>({...r,type:"earned"})),...(referralTransactions||[]).map((r:any)=>({id:r.id,type:r.transaction_type||"redeemed",reward_amount:Math.abs(Number(r.amount)||0),note:r.note||null,created_at:r.created_at}))];
-  return out({role:"client",profile:p?.[0]||null,studios,appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,projects:clientProjects,referralRewards:clientReferralHistory});
+  return out({role:"client",profile:p?.[0]||null,studios,clientStudios:clientStudios||[],appointments:a,calendarEvents:calendarEvents||[],masters:clientMasters,gallery,references:clientReferences,projects:clientProjects,referralRewards:clientReferralHistory});
  }
  if(req.method==="DELETE"){
    const raw=await req.text();const b=raw?JSON.parse(raw):{};const id=String(b.id||new URL(req.url).searchParams.get("id")||"");
