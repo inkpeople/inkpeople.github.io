@@ -245,11 +245,65 @@ body{background:radial-gradient(ellipse at 86% -8%,#39205d 0,transparent 38%),ra
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--violet)!important}
 .ai-compose button,.ai-client-compose button{background:linear-gradient(105deg,#8b5cf6,#e12635)!important;color:#fff!important}
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<style id="tm-client-master-visual-v178">
+/* Client cabinet visual language aligned with master cabinet */
+:root{--bg:#08090c;--panel:#121419;--panel2:#191c22;--line:#2b2d36;--text:#f4f3f5;--muted:#9996a1;--pink:#e12635;--violet:#8b5cf6;--green:#72c995}
+html,body{background:#08090c!important;color:#f4f3f5}
+body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),radial-gradient(ellipse at 3% 70%,#2a0a162b,transparent 32%),#08090c!important}
+.top{border-bottom:1px solid #292631;padding-bottom:15px}
+.brand{font-weight:900;letter-spacing:.2em;color:#f1f2f2}
+.brand small{color:#858d8d;letter-spacing:.13em}
+.avatar{background:#242929!important;border:1px solid #343b3b!important;color:#f4f5f5!important;box-shadow:0 5px 18px #e0202b20}
+.card,.tile{background:linear-gradient(145deg,#1b1b22,#111116)!important;border:1px solid #30303a!important;border-radius:15px!important;box-shadow:0 10px 28px #0005!important}
+.sectionhead h2{color:#f3f4f4;font-weight:750}
+.nav button.active{color:#e12635!important}
+.bottom{background:#101010f2!important;border-color:#292929!important;backdrop-filter:blur(18px)}
+.primary{background:linear-gradient(105deg,#e12635,#b51d2b)!important;border:1px solid #f04450!important;color:#fff!important;box-shadow:0 5px 18px #e1263533!important}
+.secondary{background:#1c1c1c!important;border-color:#383838!important;color:#f5f5f5!important}
+#tmSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#351522 0%,#17101a 34%,#08090c 76%)!important;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#tmSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#tmSplash:before{content:"";position:absolute;inset:12px;border:1px solid #e52b493d;border-radius:25px;box-shadow:inset 0 0 80px #9b26c51b,0 0 50px #e52b4910;pointer-events:none}
+.tm-splash-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tm-splash-orbit{position:absolute;left:50%;top:44%;width:min(82vw,410px);aspect-ratio:1;border:1px solid #b04eea35;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 55px #a855f71c,inset 0 0 45px #a855f712}
+.orbit-two{width:min(65vw,310px);border-color:#f0445538;transform:translate(-50%,-50%) rotate(28deg) scaleX(.72)}
+.tm-splash-crown{position:absolute;left:50%;top:calc(44% - min(42vw,190px));transform:translateX(-50%);font-size:clamp(72px,18vw,126px);line-height:1;color:#e52c45;opacity:.11;text-shadow:0 0 45px #e52c45;filter:drop-shadow(0 0 22px #a855f7)}
+.tm-splash-ink{position:absolute;width:190px;height:340px;opacity:.12;filter:blur(1px);background:linear-gradient(155deg,transparent 12%,#a855f7 45%,transparent 73%);transform:rotate(34deg);border-radius:50%}
+.ink-one{left:-105px;bottom:-120px}.ink-two{right:-125px;top:-120px;background:linear-gradient(155deg,transparent 12%,#ed2638 45%,transparent 73%);transform:rotate(-34deg)}
+.tm-splash-content{position:relative;z-index:1;text-align:center;padding:30px 24px;animation:tmRise .9s ease both;width:min(100%,420px)}
+.tm-splash-mark{width:92px;height:92px;margin:0 auto 25px;border:1px solid #a855f7aa;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#25142d,#100d14);color:#fff;box-shadow:0 0 26px #a855f755,0 0 75px #e52b4920,inset 0 0 22px #a855f722}
+.tm-splash-mark span{font-size:22px;line-height:1;color:#ed354b}.tm-splash-mark b{font-size:28px;line-height:1.05;letter-spacing:-.08em}
+.tm-splash-title{font-size:clamp(32px,9vw,46px);font-weight:950;line-height:.88;letter-spacing:-.055em;color:#fff;text-shadow:0 0 26px #c084fc55}
+.tm-splash-title em{font-style:normal;color:#ef4056}
+.tm-splash-ai{margin-top:15px;font-size:9px;font-weight:850;letter-spacing:.34em;color:#b987f4}
+.tm-splash-caption{margin-top:18px;color:#b6adbd;font-size:12px;letter-spacing:.08em}
+.tm-splash-loader{width:148px;height:3px;margin:30px auto 0;background:#ffffff1a;overflow:hidden;border-radius:5px}
+.tm-splash-loader i{display:block;width:36%;height:100%;border-radius:5px;background:linear-gradient(90deg,#ed2638,#a855f7);box-shadow:0 0 15px #c084fc;animation:tmLoad 1.35s ease-in-out infinite}
+.tm-splash-version{margin-top:12px;font-size:8px;letter-spacing:.25em;color:#766c80}
+@keyframes tmLoad{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+@keyframes tmOrbit{to{transform:rotate(360deg)}}
+@keyframes tmRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tm-home-hero{position:relative;overflow:hidden;margin:4px 0 20px;padding:20px 18px 17px;border:1px solid #713747;border-radius:20px;background:radial-gradient(ellipse at 95% 0%,#51203666,transparent 48%),linear-gradient(135deg,#1d151d,#111319 70%);box-shadow:0 18px 48px #0009,inset 0 1px #ffffff12}
+.tm-home-hero:after{content:"♛";position:absolute;right:-8px;top:24px;font-size:150px;line-height:1;color:#9b5de544;transform:rotate(12deg);pointer-events:none}
+.tm-home-hero-top{position:relative;z-index:1;display:flex;align-items:center;gap:11px}
+.tm-home-crown{display:grid;place-items:center;width:42px;height:42px;border:1px solid #b34be477;border-radius:13px;background:linear-gradient(145deg,#321a39,#17111d);color:#f04461;font-size:25px;box-shadow:0 0 22px #a855f733}
+.tm-home-hero-top b{display:block;font-size:12px;letter-spacing:.15em;font-weight:900}
+.tm-home-hero-top small{display:block;margin-top:3px;color:#b79acb;font-size:8px;letter-spacing:.22em}
+.tm-home-live{margin-left:auto;display:flex;align-items:center;gap:6px;color:#b5e9c7;font-size:8px;font-weight:800;letter-spacing:.1em;border:1px solid #39784e66;background:#12251b;padding:6px 9px;border-radius:30px;white-space:nowrap}
+.tm-home-live i{width:6px;height:6px;border-radius:50%;background:#65d78c;box-shadow:0 0 9px #65d78c}
+.tm-home-hero-title{position:relative;z-index:1;margin-top:24px;font-size:clamp(23px,6vw,32px);font-weight:950;line-height:.98;letter-spacing:-.055em}
+.tm-home-hero-title em{font-style:normal;color:#e34a65;text-shadow:0 0 22px #e0203b33}
+.tm-home-hero p{position:relative;z-index:1;margin:11px 0 2px;color:#aaa1b1;font-size:11px;max-width:260px}
+@media(min-width:600px){.tm-home-hero{padding:24px 24px 20px}.tm-home-hero-title{font-size:34px}}
+@media(max-width:390px){.tm-home-hero{padding:17px 14px}.tm-home-live{font-size:7px;padding:5px 7px}.tm-home-hero-top b{font-size:10px}.tm-home-hero-top small{font-size:7px}}
+@media(max-height:650px){.tm-splash-content{transform:scale(.82);padding:12px}.tm-splash-mark{width:72px;height:72px;margin-bottom:17px}.tm-splash-loader{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){#tmSplash:before,#tmSplash:after,.tm-splash-content,.tm-splash-loader i,.tm-home-hero{animation:none!important;transition:none!important}}
+</style>
+<meta name="tm-version" content="78">
 </head>
-<body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER AI"><div class="tm-splash-content"><div class="tm-splash-mark">TM</div><div class="tm-splash-title">TATTOO MANAGER</div><div class="tm-splash-ai">A I</div><div class="tm-splash-caption">Управление тату-бизнесом нового поколения</div><div class="tm-splash-loader"><i></i></div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script><main class="wrap">
+<body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">CLIENT EXPERIENCE</div><div class="tm-splash-caption">Ваша тату-история — в одном месте</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА КАБИНЕТА</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script><main class="wrap">
 <header class="top"><div class="brand">TATTOO MANAGER<small>ЛИЧНЫЙ КАБИНЕТ КЛИЕНТА</small></div><div class="avatar" id="avatar">К</div></header>
 <section id="home">
-<div class="hero"><div class="eyebrow">ВАША ТАТУ-ИСТОРИЯ НАЧИНАЕТСЯ ЗДЕСЬ</div><h1>Всё о вашей<br>будущей татуировке.</h1><p>Запись, эскизы, документы и рекомендации — в одном месте.</p></div>
+<div class="tm-home-hero"><div class="tm-home-hero-top"><span class="tm-home-crown">♛</span><div><b>TATTOO MANAGER</b><small>PERSONAL CLIENT SPACE</small></div><span class="tm-home-live"><i></i> ЛИЧНЫЙ КАБИНЕТ</span></div><div class="tm-home-hero-title">ВАША ТАТУ-<br><em>ИСТОРИЯ</em></div><p>Записи, проекты, фотографии и рекомендации мастера — в одном пространстве.</p></div>
 <div class="card tm-client-dashboard" id="clientUpcomingDashboard" aria-live="polite">
  <div class="eyebrow">ВАША БЛИЖАЙШАЯ ЗАПИСЬ</div>
  <div id="clientDashboardContent"><div class="muted">Загружаем информацию о записи…</div></div>
