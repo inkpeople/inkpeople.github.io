@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="87"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="tm-version" content="88"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER — Кабинет клиента</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -424,15 +424,15 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 <section id="profile" class="hidden"><div class="eyebrow">ЛИЧНЫЕ ДАННЫЕ</div><h1>Мой профиль</h1><div class="card"><div class="master"><div class="avatar">К</div><div><b id="profileName">Загрузка профиля…</b><div class="muted" id="profileMeta">Профиль привязан к Telegram</div></div></div><div class="notice">Ваш профиль привязан к Telegram. Записи и история будут отображаться в этом личном кабинете.</div></div></section>
 </main>
 <div class="bottom"><nav class="nav" id="clientNav">
-<button class="active" data-page="home" onclick="show('home',this)"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></strong>Главная</button>
-<button data-page="booking" onclick="show('booking',this)"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></strong>Запись</button>
-<button data-page="calendar" onclick="show('calendar',this)"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></strong>Календарь</button>
-<button type="button" class="more-toggle" data-more-toggle aria-expanded="false" onclick="toggleClientMore()"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></strong>Ещё</button>
+<button class="active" data-page="home" onclick="show('home',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Главная</button>
+<button data-page="booking" onclick="show('booking',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/></svg></span>Запись</button>
+<button data-page="calendar" onclick="show('calendar',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h3M8 17h2M14 14h2"/></svg></span>Календарь</button>
+<button type="button" class="more-toggle" data-more-toggle aria-expanded="false" onclick="toggleClientMore()"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Ещё</button>
 <div class="nav-extra" id="clientNavExtra" hidden>
-<button data-page="refs" onclick="show('refs',this)"><strong>▧</strong>Референсы</button>
-<button data-page="care" onclick="show('care',this)"><strong>♡</strong>Уход</button>
-<button data-page="prep" onclick="show('prep',this)"><strong>✓</strong>Подготовка</button>
-<button data-page="profile" onclick="show('profile',this)"><strong>◉</strong>Профиль</button>
+<button data-page="refs" onclick="show('refs',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>Референсы</button>
+<button data-page="care" onclick="show('care',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span>Уход</button>
+<button data-page="prep" onclick="show('prep',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span>Подготовка</button>
+<button data-page="profile" onclick="show('profile',this)"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>Профиль</button>
 </div></nav></div><div id="toast" class="toast"></div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#090909');tg.setBackgroundColor('#090909')}catch(e){}}
@@ -721,5 +721,15 @@ pingClientPresence();setInterval(pingClientPresence,60000);document.addEventList
 #clientNav>.nav-extra>button strong{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;flex:0 0 24px!important;font-size:18px!important}
 #clientNav>.nav-extra>button.active{background:#38223e!important;color:#f3cfff!important}
 @media(max-width:360px){#clientNav{gap:2px!important;padding-left:6px!important;padding-right:6px!important}#clientNav>button{font-size:8px!important}}
+</style>
+
+<style id="tm-client-icon-system-88">
+/* Match master cabinet's refined outline icon language; retain client red accent */
+#clientNav>button .icon{display:grid!important;place-items:center!important;width:22px!important;height:22px!important;flex:0 0 22px!important;color:inherit!important}
+#clientNav>button .icon svg{display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#clientNav>button.active .icon{color:#f05b64!important}
+#clientNav>.nav-extra>button .icon{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;flex:0 0 24px!important;color:#e45a62!important}
+#clientNav>.nav-extra>button .icon svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#clientNav>.nav-extra>button.active .icon{color:#ff647a!important}
 </style>
 </body></html>
