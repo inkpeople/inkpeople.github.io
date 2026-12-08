@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="tm-version" content="81"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER — Кабинет клиента</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -589,7 +589,7 @@ function clientPrepMemoHtml(appointment,studio){
  const duration=Number(appointment.duration_minutes||0);
  const durationText=duration>0?(duration>=60?Math.floor(duration/60)+" ч"+(duration%60?" "+duration%60+" мин":""):duration+" мин"):"уточните у мастера";
  const deposit=Number(studio?.deposit_amount||0);
- const depositText=deposit>0?deposit.toLocaleString("ru-RU")+" ₽"+(studio?.deposit_method?" · "+String(studio.deposit_method):""):"Сумму и способ предоплаты уточните у мастера";
+ const depositText=deposit>0?deposit.toLocaleString("ru-RU")+" ₽"+(studio?.deposit_method?" · "+escapeHtml(String(studio.deposit_method)):""):"Сумму и способ предоплаты уточните у мастера";
  const depositDetails=[studio?.deposit_recipient,studio?.deposit_details].filter(Boolean).map(x=>String(x)).join(" · ");
  const depositInfo=depositDetails?depositText+"<br><span class=\"muted\">"+escapeHtml(depositDetails)+"</span>":depositText;
  const reschedule=appointment.deposit_rebooking_required===true?"При переносе может потребоваться повторная предоплата — согласуйте это с мастером.":"Переносите запись через кабинет и заранее согласуйте новые дату и время. Доступно не более 3 переносов.";
