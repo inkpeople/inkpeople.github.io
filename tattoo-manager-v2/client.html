@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="92"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="tm-version" content="93"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER — Кабинет клиента</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -378,7 +378,7 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 <button class="primary" onclick="show('home')">Вернуться на главную</button>
 </section>
 <section id="booking" class="hidden"><div class="eyebrow">НОВАЯ ЗАПИСЬ</div><h1>Расскажите о своей идее</h1><div class="card">
-<label class="field"><span>Мастер</span><select id="masterSelect" style="display:none" aria-hidden="true"><option value="">Выберите мастера</option></select></label><button type="button" class="secondary tm-master-picker-open" id="masterPickerOpen">Выбрать мастера</button><div class="tm-master-picker-backdrop" id="masterPickerModal" hidden><section class="tm-master-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="masterPickerTitle"><div class="tm-master-picker-dialog-head"><b id="masterPickerTitle">Выберите мастера</b><button type="button" class="secondary" id="masterPickerClose">Закрыть</button></div><div id="masterPickerList" class="tm-master-picker-list"><div class="muted">Загружаем мастеров…</div></div></section></div><label class="field"><span>Как к вам обращаться</span><input id="name" placeholder="Ваше имя"></label>
+<label class="field"><span>Мастер</span><select id="masterSelect" style="display:none" aria-hidden="true"><option value="">Выберите мастера</option></select></label><button type="button" class="secondary tm-master-picker-open" id="masterPickerOpen" aria-expanded="false" aria-controls="masterPickerDropdown">Выбрать мастера</button><div class="tm-master-picker-dropdown" id="masterPickerDropdown" hidden><div class="tm-master-picker-dropdown-head"><b>Доступные мастера</b><small>Выберите специалиста для записи</small></div><div id="masterPickerList" class="tm-master-picker-list"><div class="muted">Загружаем мастеров…</div></div></div><label class="field"><span>Как к вам обращаться</span><input id="name" placeholder="Ваше имя"></label>
 <label class="field"><span>Контакт для связи</span><input id="contact" placeholder="@username или телефон"></label>
 <label class="field"><span>Что планируете?</span><select id="kind"><option>Новая татуировка</option><option>Продолжение существующей работы</option><option>Консультация и разработка эскиза</option><option>Коррекция</option></select></label>
 <label class="field"><span>Зона и размер</span><input id="zone" placeholder="Например: предплечье, 15 см"></label>
@@ -588,9 +588,11 @@ async function submitBooking(){
 }
 let availableStudios=[];
 function updateStudioDisplay(){
- const select=document.getElementById('masterSelect'),studio=availableStudios.find(x=>String(x.id)===String(select?.value))||null,box=document.getElementById('homeMasterCard'),open=document.getElementById('masterPickerOpen');
+ const select=document.getElementById('masterSelect'),studio=availableStudios.find(x=>String(x.id)===String(select?.value))||null,box=document.getElementById('homeMasterCard'),open=document.getElementById('masterPickerOpen'),dropdown=document.getElementById('masterPickerDropdown');
  if(box)box.innerHTML=studio?masterCardHtml(studio,true):'<div class="tm-master-empty">Мастер пока не выбран.</div>';
  if(open)open.textContent=studio?'Изменить мастера':'Выбрать мастера';
+ if(dropdown)dropdown.hidden=true;
+ if(open)open.setAttribute('aria-expanded','false');
  renderMasterPicker();
 }
 function masterInitials(s){return String(s.artist_name||s.studio_name||'М').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'М'}
@@ -605,13 +607,12 @@ function renderMasterPicker(){
  box.innerHTML=availableStudios.length?availableStudios.map(s=>masterCardHtml(s,String(s.id)===chosen)).join(''):'<div class="tm-master-empty">Пока нет мастеров, доступных для записи.</div>';
 }
 document.addEventListener('click',function(e){
- const open=e.target.closest('#masterPickerOpen'),close=e.target.closest('#masterPickerClose'),choice=e.target.closest('[data-select-master]'),modal=document.getElementById('masterPickerModal');
- if(open&&modal){renderMasterPicker();modal.hidden=false;document.body.style.overflow='hidden';return}
- if(close&&modal){modal.hidden=true;document.body.style.overflow='';return}
- if(modal&&e.target===modal){modal.hidden=true;document.body.style.overflow='';return}
- if(choice){const id=choice.getAttribute('data-select-master'),select=document.getElementById('masterSelect');if(!select||!availableStudios.some(s=>String(s.id)===String(id)))return;select.value=id;updateStudioDisplay();if(modal)modal.hidden=true;document.body.style.overflow='';}
+ const open=e.target.closest('#masterPickerOpen'),choice=e.target.closest('[data-select-master]'),dropdown=document.getElementById('masterPickerDropdown');
+ if(open&&dropdown){const willOpen=dropdown.hidden;dropdown.hidden=!willOpen;open.setAttribute('aria-expanded',String(willOpen));if(willOpen)renderMasterPicker();return}
+ if(choice){const id=choice.getAttribute('data-select-master'),select=document.getElementById('masterSelect');if(!select||!availableStudios.some(s=>String(s.id)===String(id)))return;select.value=id;updateStudioDisplay();return}
+ if(dropdown&&!dropdown.hidden&&!dropdown.contains(e.target)){dropdown.hidden=true;document.getElementById('masterPickerOpen')?.setAttribute('aria-expanded','false');}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){const modal=document.getElementById('masterPickerModal');if(modal&&!modal.hidden){modal.hidden=true;document.body.style.overflow='';}}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){const dropdown=document.getElementById('masterPickerDropdown'),open=document.getElementById('masterPickerOpen');if(dropdown&&!dropdown.hidden){dropdown.hidden=true;open?.setAttribute('aria-expanded','false');}}});
 
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='masterSelect')updateStudioDisplay()});
 let clientCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -758,15 +759,13 @@ pingClientPresence();setInterval(pingClientPresence,60000);document.addEventList
 #clientNav>.nav-extra>button.active .icon{color:#ff647a!important}
 </style>
 <style id="tm-master-picker-cards-90">
-.tm-master-picker-open{width:100%;margin:4px 0 14px;padding:13px;border-radius:13px;font-weight:750}
-.tm-master-picker-backdrop{position:fixed;inset:0;z-index:90;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.tm-master-picker-backdrop[hidden]{display:none}
-.tm-master-picker-dialog{width:min(100%,560px);max-height:min(82dvh,720px);overflow:hidden;background:#15131b;border:1px solid #393044;border-radius:19px;padding:15px;display:flex;flex-direction:column;box-shadow:0 20px 70px #000b}
-.tm-master-picker-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.tm-master-picker-dialog-head b{font-size:16px}.tm-master-picker-dialog-head button{padding:8px 11px}
-.tm-master-picker-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 2px 8px;min-height:0;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#74618e #211e29}
+.tm-master-picker-open{width:100%;margin:4px 0 8px;padding:13px;border-radius:13px;font-weight:750}
+.tm-master-picker-dropdown{margin:0 0 16px;padding:12px;border:1px solid #453a55;border-radius:16px;background:linear-gradient(155deg,#211e29,#15131b);box-shadow:0 12px 30px #0005}
+.tm-master-picker-dropdown[hidden]{display:none}
+.tm-master-picker-dropdown-head{display:flex;flex-direction:column;gap:3px;margin:0 0 10px}.tm-master-picker-dropdown-head b{font-size:13px}.tm-master-picker-dropdown-head small{font-size:11px;color:#a69caf}
+.tm-master-picker-list{max-height:min(55vh,460px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 3px 4px;min-height:0;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#74618e #211e29}
 .tm-master-picker-list .tm-master-option{width:100%;flex:0 0 auto;min-width:0}
 .tm-master-picker-list::-webkit-scrollbar{width:4px}.tm-master-picker-list::-webkit-scrollbar-track{background:#211e29;border-radius:10px}.tm-master-picker-list::-webkit-scrollbar-thumb{background:#74618e;border-radius:10px}
-@media(min-width:600px){.tm-master-picker-backdrop{align-items:center}.tm-master-picker-dialog{max-height:80vh}}
 .tm-master-option{padding:14px;border:1px solid #393342;border-radius:19px;background:linear-gradient(145deg,#211e29,#15141b);box-shadow:0 10px 24px #0003;transition:border-color .18s,background .18s}
 .tm-master-option.is-selected{border-color:#9b83ff;background:radial-gradient(ellipse at 100% 0%,#8b5cf622,transparent 48%),linear-gradient(145deg,#292034,#17151e)}
 .tm-master-option-top{display:flex;align-items:center;gap:12px;min-width:0}
