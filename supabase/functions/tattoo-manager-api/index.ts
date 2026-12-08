@@ -607,8 +607,6 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
     const images=[...(Array.isArray(found[0].images)?found[0].images:[]),path];
     const rows=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({images,updated_at:new Date().toISOString()})});
-    const project=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId+"&select=client_id,title");
-    if(project?.[0]?.client_id)await notifyClient(String(studioId),String(project[0].client_id),null,"📷 Мастер добавил фотографию в проект «"+String(project[0].title||"Тату-проект")+"».").catch(err=>console.error("PROJECT_NOTIFY_FAILED",String(err)));
     return out({ok:true,project:rows?.[0]||null});
    }
   }
