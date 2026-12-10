@@ -1669,7 +1669,7 @@ async function salesFunnelPage(){
  try{
   const d=await api("?section=funnel");salesFunnelCache=d;
   const leads=d.leads||[],overview=d.overview||[],history=d.history||[];
-  const totals={active:leads.filter(x=>!["closed","lost"].includes(x.lead_status)).length,booked:leads.filter(x=>x.lead_status==="booked").length,won:leads.filter(x=>x.lead_status==="closed"||x.funnel_stage==="won").length,lost:leads.filter(x=>x.lead_status==="lost"||x.funnel_stage==="lost").length,expected:leads.reduce((n,x)=>n+(Number(x.expected_value)||0),0),actual:leads.reduce((n,x)=>n+(Number(x.actual_value)||0),0)};
+  const totals={active:leads.filter(x=>!["booked","closed","lost"].includes(x.lead_status)).length,booked:leads.filter(x=>x.lead_status==="booked").length,won:leads.filter(x=>x.lead_status==="closed"||x.funnel_stage==="won").length,lost:leads.filter(x=>x.lead_status==="lost"||x.funnel_stage==="lost").length,expected:leads.reduce((n,x)=>n+(Number(x.expected_value)||0),0),actual:leads.reduce((n,x)=>n+(Number(x.actual_value)||0),0)};
   const stageColumns=SALES_STAGES.map(([stage,label])=>{
    const rows=leads.filter(x=>x.funnel_stage===stage);
    return '<section class="sales-column"><div class="sales-column-head"><b>'+esc(label)+'</b><span>'+rows.length+'</span></div>'+ (rows.length?rows.map(x=>{
