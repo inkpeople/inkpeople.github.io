@@ -1186,7 +1186,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
 if(["confirmed","completed"].includes(String(b.status||""))&&a[0].client_id){
  try{
   let leadRows:any[]=[];
-  if(b.status==="completed")leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&linked_appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&select=id,funnel_stage,lead_status&limit=1");
+  if(b.status==="completed")leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&linked_appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&select=id,funnel_stage,lead_status,booked_at&limit=1");
   if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status&order=last_inbound_at.desc.nullslast&limit=1");
   if(leadRows?.length){
    const lead=leadRows[0],now=new Date().toISOString();
