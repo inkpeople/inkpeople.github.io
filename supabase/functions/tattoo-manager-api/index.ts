@@ -1064,9 +1064,13 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const leads=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(studioId)+"&select=id,source_channel,external_thread_id,client_id,contact_name,lead_status,ai_mode,master_takeover,last_message,ai_draft,ai_summary,last_inbound_at,last_outbound_at,next_followup_at,followup_reason,funnel_stage,client_intent,objection_type,qualification_data,last_sales_event_at,linked_appointment_id,booked_at,won_at,lost_at,lost_reason,expected_value,actual_value,next_action,next_action_at,followup_count,followup_consent,first_response_at,stage_changed_at&order=last_inbound_at.desc.nullslast&limit=250");
   const overview=await db("tm_sales_funnel_overview?studio_id=eq."+encodeURIComponent(studioId)+"&select=funnel_stage,lead_status,lead_count,scheduled_followups,master_takeovers,active_30d,expected_revenue,actual_revenue");
   const ids=(leads||[]).map((x:any)=>String(x.id)).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x));
+  const clientIds=[...new Set((leads||[]).map((x:any)=>String(x.client_id||"")).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x)))];
+  const clientRows=clientIds.length?await db("tm_clients?studio_id=eq."+encodeURIComponent(studioId)+"&id=in.("+clientIds.map(encodeURIComponent).join(",")+")&select=id,full_name"):[];
+  const clientNames=new Map((clientRows||[]).map((x:any)=>[String(x.id),String(x.full_name||"")]));
+  const enrichedLeads=(leads||[]).map((x:any)=>({...x,client_name:clientNames.get(String(x.client_id||""))||null}));
   const messages=ids.length?await db("tm_ai_lead_messages?studio_id=eq."+encodeURIComponent(studioId)+"&lead_id=in.("+ids.map(encodeURIComponent).join(",")+")&select=id,lead_id,source_channel,direction,message_text,sent_at&order=sent_at.desc&limit=500"):[];
   const history=await pg()`select id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata,changed_at from private.tm_sales_stage_history where studio_id=${studioId}::uuid order by changed_at desc limit 250`;
-  return out({role:"master",studio:own[0],leads:leads||[],overview:overview||[],messages:messages||[],history:history||[]});
+  return out({role:"master",studio:own[0],leads:enrichedLeads,overview:overview||[],messages:messages||[],history:history||[]});
  }
 
  if(req.method==="GET"){
