@@ -17,7 +17,7 @@ async function telegramUser(initData:string){
 }
 const base=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 let directSql:ReturnType<typeof postgres>|null=null;function pg(){if(!directSql){const url=Deno.env.get("DATABASE_URL");if(!url)throw new Error("DATABASE_URL_MISSING");directSql=postgres(url,{ssl:"require",max:2,idle_timeout:10,connect_timeout:10});}return directSql;}
-const MASTER_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/?v=146";const CLIENT_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/client.html?v=96";
+const MASTER_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/?v=147";const CLIENT_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/client.html?v=96";
 
 async function decryptVkToken(ciphertext:string){
  const raw=Deno.env.get("SOCIAL_TOKEN_ENCRYPTION_KEY");if(!raw)throw new Error("SOCIAL_TOKEN_ENCRYPTION_KEY_NOT_CONFIGURED");
@@ -87,6 +87,39 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
  const user=await telegramUser(req.headers.get("x-telegram-init-data")||"");
  if(req.method==="POST"){
   const b=await req.json();
+
+  if(b.action==="update_sales_lead"){
+   const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
+   if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);
+   const studioId=String(own[0].id),leadId=String(b.lead_id||"");
+   if(!/^[0-9a-f-]{36}$/i.test(leadId))return out({error:"INVALID_LEAD_ID"},400);
+   const beforeRows=await db("tm_ai_leads?id=eq."+encodeURIComponent(leadId)+"&studio_id=eq."+encodeURIComponent(studioId)+"&select=id,funnel_stage,lead_status,followup_consent,booked_at");
+   if(!beforeRows?.length)return out({error:"LEAD_NOT_FOUND"},404);
+   const before=beforeRows[0],patch:any={updated_at:new Date().toISOString()};
+   const stages=["new","discovery","value","objection","ready_to_book","booking","follow_up","human_handoff"];
+   const statuses=["new","active","booked","won","lost"];
+   if(b.funnel_stage!==undefined){if(!stages.includes(String(b.funnel_stage)))return out({error:"INVALID_FUNNEL_STAGE"},400);patch.funnel_stage=String(b.funnel_stage);}
+   if(b.lead_status!==undefined){if(!statuses.includes(String(b.lead_status)))return out({error:"INVALID_LEAD_STATUS"},400);patch.lead_status=String(b.lead_status);}
+   if(b.next_action!==undefined)patch.next_action=String(b.next_action||"").slice(0,500)||null;
+   if(b.next_action_at!==undefined){const v=b.next_action_at?new Date(String(b.next_action_at)):null;if(v&&!Number.isFinite(v.getTime()))return out({error:"INVALID_NEXT_ACTION_DATE"},400);patch.next_action_at=v?v.toISOString():null;}
+   if(b.followup_consent!==undefined){if(typeof b.followup_consent!=="boolean")return out({error:"INVALID_FOLLOWUP_CONSENT"},400);patch.followup_consent=b.followup_consent;if(!b.followup_consent){patch.next_followup_at=null;patch.next_action_at=null;}}
+   if(b.expected_value!==undefined){const v=b.expected_value===null||b.expected_value===""?null:Number(b.expected_value);if(v!==null&&(!Number.isFinite(v)||v<0||v>10000000))return out({error:"INVALID_EXPECTED_VALUE"},400);patch.expected_value=v;}
+   if(b.lost_reason!==undefined)patch.lost_reason=String(b.lost_reason||"").slice(0,500)||null;
+   const nextStage=String(patch.funnel_stage??before.funnel_stage),nextStatus=String(patch.lead_status??before.lead_status);
+   if(nextStage!==String(before.funnel_stage))patch.stage_changed_at=new Date().toISOString();
+   if(nextStatus==="booked"&&!before.booked_at)patch.booked_at=new Date().toISOString();
+   if(nextStatus==="won")patch.won_at=new Date().toISOString();
+   if(nextStatus==="lost"){patch.lost_at=new Date().toISOString();if(!patch.lost_reason&&b.lost_reason===undefined)patch.lost_reason="Не указана";}
+   if(nextStatus!=="lost")patch.lost_at=null;
+   const updated=await db("tm_ai_leads?id=eq."+encodeURIComponent(leadId)+"&studio_id=eq."+encodeURIComponent(studioId),{method:"PATCH",body:JSON.stringify(patch)});
+   if(!updated?.length)return out({error:"LEAD_UPDATE_FAILED"},409);
+   if(nextStage!==String(before.funnel_stage)||nextStatus!==String(before.lead_status)){
+    try{await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${studioId}::uuid,${leadId}::uuid,${String(before.funnel_stage||"new")},${nextStage},${String(before.lead_status||"new")},${nextStatus},'master_ui',${String(b.note||"").slice(0,500)||null},${JSON.stringify({source:"tattoo_manager_funnel"})}::jsonb)`;}
+    catch(historyError){console.error("SALES_STAGE_HISTORY_WRITE_FAILED",String(historyError).slice(0,240));}
+   }
+   return out({ok:true,lead:updated[0]});
+  }
+
   if(b.action==="client_approve_project_sketch"){
    if(req.headers.get("x-tm-role")!=="client")return out({error:"CLIENT_ROLE_REQUIRED"},403);
    const projectId=String(b.project_id||"");if(!projectId)return out({error:"PROJECT_ID_REQUIRED"},400);
@@ -1011,6 +1044,19 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   if(rows?.[0]&&studioOwner?.[0]?.owner_telegram_user_id){const ap=rows[0];let referralLine="";try{const ref=await db("tm_referrals?referred_appointment_id=eq."+encodeURIComponent(String(ap.id))+"&status=eq.pending&select=referrer_client_id,referrer_telegram_user_id");if(ref?.[0]){const inviter=await db("tm_clients?id=eq."+encodeURIComponent(String(ref[0].referrer_client_id))+"&select=full_name,telegram_user_id");referralLine="\n👥 Пришёл по рекомендации: "+(inviter?.[0]?.full_name||"Клиент")+(inviter?.[0]?.telegram_user_id?" · Telegram ID "+inviter[0].telegram_user_id:"");}}catch(err){console.error("REFERRAL_NOTIFICATION_LOOKUP_ERROR",err);}await notifyTelegram(studioOwner[0].owner_telegram_user_id,"🗓 Новая заявка на запись\nКлиент: "+ap.client_name+referralLine+"\nДата: "+ap.requested_date+" в "+ap.requested_time+"\nПроект: "+(ap.project_type||"не указан"));}
   return out({ok:true,appointment:rows?.[0]||null});
  }
+ 
+ if(req.method==="GET"&&new URL(req.url).searchParams.get("section")==="funnel"){
+  const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id,studio_name,artist_name");
+  if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);
+  const studioId=String(own[0].id);
+  const leads=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(studioId)+"&select=id,source_channel,external_thread_id,client_id,contact_name,lead_status,ai_mode,master_takeover,last_message,ai_draft,ai_summary,last_inbound_at,last_outbound_at,next_followup_at,followup_reason,funnel_stage,client_intent,objection_type,qualification_data,last_sales_event_at,linked_appointment_id,booked_at,won_at,lost_at,lost_reason,expected_value,actual_value,next_action,next_action_at,followup_count,followup_consent,first_response_at,stage_changed_at&order=last_inbound_at.desc.nullslast&limit=250");
+  const overview=await db("tm_sales_funnel_overview?studio_id=eq."+encodeURIComponent(studioId)+"&select=funnel_stage,lead_status,lead_count,scheduled_followups,master_takeovers,active_30d,expected_revenue,actual_revenue");
+  const ids=(leads||[]).map((x:any)=>String(x.id)).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x));
+  const messages=ids.length?await db("tm_ai_lead_messages?studio_id=eq."+encodeURIComponent(studioId)+"&lead_id=in.("+ids.map(encodeURIComponent).join(",")+")&select=id,lead_id,source_channel,direction,message_text,sent_at&order=sent_at.desc&limit=500"):[];
+  const history=await pg()`select id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata,changed_at from private.tm_sales_stage_history where studio_id=${studioId}::uuid order by changed_at desc limit 250`;
+  return out({role:"master",studio:own[0],leads:leads||[],overview:overview||[],messages:messages||[],history:history||[]});
+ }
+
  if(req.method==="GET"){
   const requestedRole=req.headers.get("x-tm-role")||"auto";
   const s=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id,slug,artist_name,studio_name,city,review_url,deposit_amount,deposit_method,deposit_recipient,deposit_details");
