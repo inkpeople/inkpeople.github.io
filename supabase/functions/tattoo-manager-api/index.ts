@@ -664,10 +664,10 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
 
    if(decision==="confirm"&&ap.client_id){
     try{
-     const leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&client_id=eq."+encodeURIComponent(String(ap.client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
+     const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(ap.client_id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;const leadRows=vkId?await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1"):await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&client_id=eq."+encodeURIComponent(String(ap.client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
      if(leadRows?.length){
       const lead=leadRows[0],now=new Date().toISOString();
-      await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id)),{method:"PATCH",body:JSON.stringify({lead_status:"booked",funnel_stage:"booking",linked_appointment_id:ap.id,booked_at:lead.booked_at||now,stage_changed_at:lead.funnel_stage==="booking"?undefined:now,updated_at:now})});
+      await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id)),{method:"PATCH",body:JSON.stringify({lead_status:"booked",funnel_stage:"booking",client_id:ap.client_id,linked_appointment_id:ap.id,booked_at:lead.booked_at||now,stage_changed_at:lead.funnel_stage==="booking"?undefined:now,updated_at:now})});
       await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${String(ap.studio_id)}::uuid,${String(lead.id)}::uuid,${String(lead.funnel_stage||"new")} ,'booking',${String(lead.lead_status||"new")},'booked','appointment_sync','Клиент подтвердил запись',${JSON.stringify({appointment_id:String(ap.id)})}::jsonb)`;
      }
     }catch(leadSyncError){console.error("SALES_FUNNEL_CLIENT_CONFIRM_SYNC_FAILED",String(leadSyncError).slice(0,320));}
@@ -1198,12 +1198,12 @@ if(["confirmed","completed"].includes(String(b.status||""))&&a[0].client_id){
  try{
   let leadRows:any[]=[];
   if(b.status==="completed")leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&linked_appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&select=id,funnel_stage,lead_status,booked_at&limit=1");
-  if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status&order=last_inbound_at.desc.nullslast&limit=1");
+  const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(a[0].client_id))+"&studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;if(!leadRows?.length&&vkId)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
   if(leadRows?.length){
    const lead=leadRows[0],now=new Date().toISOString();
    const nextStatus=b.status==="completed"?"won":"booked";
    const nextStage=b.status==="completed"?String(lead.funnel_stage||"booking"):"booking";
-   const leadPatch:any={lead_status:nextStatus,funnel_stage:nextStage,linked_appointment_id:a[0].id,booked_at:lead.booked_at||now,updated_at:now};
+   const leadPatch:any={lead_status:nextStatus,funnel_stage:nextStage,client_id:a[0].client_id,linked_appointment_id:a[0].id,booked_at:lead.booked_at||now,updated_at:now};
    if(b.status==="completed"){leadPatch.won_at=now;if(Number(a[0].price||0)>0)leadPatch.actual_value=Number(a[0].price);}
    if(nextStage!==String(lead.funnel_stage||"new"))leadPatch.stage_changed_at=now;
    await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(a[0].studio_id)),{method:"PATCH",body:JSON.stringify(leadPatch)});
