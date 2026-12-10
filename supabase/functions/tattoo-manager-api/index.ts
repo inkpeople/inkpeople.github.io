@@ -17,7 +17,7 @@ async function telegramUser(initData:string){
 }
 const base=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 let directSql:ReturnType<typeof postgres>|null=null;function pg(){if(!directSql){const url=Deno.env.get("DATABASE_URL");if(!url)throw new Error("DATABASE_URL_MISSING");directSql=postgres(url,{ssl:"require",max:2,idle_timeout:10,connect_timeout:10});}return directSql;}
-const MASTER_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/?v=147";const CLIENT_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/client.html?v=96";
+const MASTER_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/?v=148";const CLIENT_APP_URL="https://inkpeople.github.io/tattoo-manager-v2/client.html?v=96";
 
 async function decryptVkToken(ciphertext:string){
  const raw=Deno.env.get("SOCIAL_TOKEN_ENCRYPTION_KEY");if(!raw)throw new Error("SOCIAL_TOKEN_ENCRYPTION_KEY_NOT_CONFIGURED");
