@@ -1182,6 +1182,24 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   }
  }
  const patch:any={updated_at:new Date().toISOString()};if(b.status!==undefined){patch.status=b.status;if(["confirmed","declined","cancelled","completed"].includes(String(b.status)))patch.client_confirmation_required=false;}if(b.price!==undefined){const price=Number(b.price);if(!Number.isFinite(price)||price<0||price>100000000||price<Number(before[0].deposit_amount||0))return out({error:"INVALID_PRICE_OR_BELOW_DEPOSIT"},400);patch.price=price;}if(b.deposit_amount!==undefined){const deposit=Number(b.deposit_amount),total=Number(b.price!==undefined?b.price:before[0].price||0);if(!Number.isFinite(deposit)||deposit<0||deposit>100000000||deposit>total)return out({error:"INVALID_DEPOSIT_AMOUNT"},400);patch.deposit_amount=deposit;patch.deposit_paid_at=deposit>0?new Date().toISOString():null;}const a=await db("tm_appointments?id=eq."+encodeURIComponent(String(b.id))+"&studio_id=eq."+s[0].id,{method:"PATCH",body:JSON.stringify(patch)});if(!a?.length)return out({error:"APPOINTMENT_NOT_FOUND"},404);
+
+if(["confirmed","completed"].includes(String(b.status||""))&&a[0].client_id){
+ try{
+  let leadRows:any[]=[];
+  if(b.status==="completed")leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&linked_appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&select=id,funnel_stage,lead_status&limit=1");
+  if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status&order=last_inbound_at.desc.nullslast&limit=1");
+  if(leadRows?.length){
+   const lead=leadRows[0],now=new Date().toISOString();
+   const nextStatus=b.status==="completed"?"won":"booked";
+   const nextStage=b.status==="completed"?String(lead.funnel_stage||"booking"):"booking";
+   const leadPatch:any={lead_status:nextStatus,funnel_stage:nextStage,linked_appointment_id:a[0].id,booked_at:lead.booked_at||now,updated_at:now};
+   if(b.status==="completed"){leadPatch.won_at=now;if(Number(a[0].price||0)>0)leadPatch.actual_value=Number(a[0].price);}
+   if(nextStage!==String(lead.funnel_stage||"new"))leadPatch.stage_changed_at=now;
+   await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(a[0].studio_id)),{method:"PATCH",body:JSON.stringify(leadPatch)});
+   await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${String(a[0].studio_id)}::uuid,${String(lead.id)}::uuid,${String(lead.funnel_stage||"new")},${nextStage},${String(lead.lead_status||"new")},${nextStatus},'appointment_sync',${b.status==="completed"?"Сеанс завершён":"Запись подтверждена"},${JSON.stringify({appointment_id:String(a[0].id)})}::jsonb)`;
+  }
+ }catch(leadSyncError){console.error("SALES_FUNNEL_APPOINTMENT_SYNC_FAILED",String(leadSyncError).slice(0,320));}
+}
 if(b.status==="completed"&&Number(a[0].price||0)>0){
  const existingIncome=await db("tm_finance_transactions?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&transaction_type=eq.income&select=amount");
  const alreadyRecorded=(existingIncome||[]).reduce((sum:number,row:any)=>sum+(Number(row.amount)||0),0);
