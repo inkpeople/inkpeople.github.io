@@ -661,6 +661,17 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
    const nextStatus=decision==="confirm"?"confirmed":"declined";
    const rows=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&status=eq.pending&client_confirmation_required=eq.true",{method:"PATCH",body:JSON.stringify({status:nextStatus,client_telegram_user_id:user.id,client_confirmation_required:false,updated_at:new Date().toISOString()})});
    if(!rows?.length)return out({error:"BOOKING_RESPONSE_CONFLICT"},409);
+
+   if(decision==="confirm"&&ap.client_id){
+    try{
+     const leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&client_id=eq."+encodeURIComponent(String(ap.client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
+     if(leadRows?.length){
+      const lead=leadRows[0],now=new Date().toISOString();
+      await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id)),{method:"PATCH",body:JSON.stringify({lead_status:"booked",funnel_stage:"booking",linked_appointment_id:ap.id,booked_at:lead.booked_at||now,stage_changed_at:lead.funnel_stage==="booking"?undefined:now,updated_at:now})});
+      await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${String(ap.studio_id)}::uuid,${String(lead.id)}::uuid,${String(lead.funnel_stage||"new")} ,'booking',${String(lead.lead_status||"new")},'booked','appointment_sync','Клиент подтвердил запись',${JSON.stringify({appointment_id:String(ap.id)})}::jsonb)`;
+     }
+    }catch(leadSyncError){console.error("SALES_FUNNEL_CLIENT_CONFIRM_SYNC_FAILED",String(leadSyncError).slice(0,320));}
+   }
    if(decision==="decline")await db("tm_referrals?referred_appointment_id=eq."+encodeURIComponent(id)+"&status=eq.pending",{method:"PATCH",body:JSON.stringify({status:"cancelled"})});
    const studio=await db("tm_studios?id=eq."+encodeURIComponent(String(ap.studio_id))+"&select=owner_telegram_user_id");
    if(studio?.[0]?.owner_telegram_user_id){
