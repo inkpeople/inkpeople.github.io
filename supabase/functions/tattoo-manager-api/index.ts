@@ -96,10 +96,11 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
    const beforeRows=await db("tm_ai_leads?id=eq."+encodeURIComponent(leadId)+"&studio_id=eq."+encodeURIComponent(studioId)+"&select=id,funnel_stage,lead_status,followup_consent,booked_at");
    if(!beforeRows?.length)return out({error:"LEAD_NOT_FOUND"},404);
    const before=beforeRows[0],patch:any={updated_at:new Date().toISOString()};
-   const stages=["new","discovery","value","objection","ready_to_book","booking","follow_up","human_handoff"];
-   const statuses=["new","active","booked","won","lost"];
+   const stages=["new","discovery","value","objection","ready_to_book","booking","booked","follow_up","human_handoff","won","lost"];
+   const statuses=["new","in_progress","waiting_client","booked","lost","closed"];
    if(b.funnel_stage!==undefined){if(!stages.includes(String(b.funnel_stage)))return out({error:"INVALID_FUNNEL_STAGE"},400);patch.funnel_stage=String(b.funnel_stage);}
    if(b.lead_status!==undefined){if(!statuses.includes(String(b.lead_status)))return out({error:"INVALID_LEAD_STATUS"},400);patch.lead_status=String(b.lead_status);}
+   if(patch.funnel_stage==="won"){patch.lead_status="closed";}else if(patch.funnel_stage==="lost"){patch.lead_status="lost";}else if(patch.funnel_stage==="booked"){patch.lead_status="booked";}else if(patch.lead_status==="closed"){patch.funnel_stage="won";}else if(patch.lead_status==="lost"){patch.funnel_stage="lost";}else if(patch.lead_status==="booked"){patch.funnel_stage="booked";}
    if(b.next_action!==undefined)patch.next_action=String(b.next_action||"").slice(0,500)||null;
    if(b.next_action_at!==undefined){const v=b.next_action_at?new Date(String(b.next_action_at)):null;if(v&&!Number.isFinite(v.getTime()))return out({error:"INVALID_NEXT_ACTION_DATE"},400);patch.next_action_at=v?v.toISOString():null;if(b.followup_consent===true)patch.next_followup_at=v?v.toISOString():null;}
    if(b.followup_consent!==undefined){if(typeof b.followup_consent!=="boolean")return out({error:"INVALID_FOLLOWUP_CONSENT"},400);patch.followup_consent=b.followup_consent;if(!b.followup_consent){patch.next_followup_at=null;patch.next_action_at=null;}}if(b.actual_value!==undefined){const v=b.actual_value===null||b.actual_value===""?null:Number(b.actual_value);if(v!==null&&(!Number.isFinite(v)||v<0||v>10000000))return out({error:"INVALID_ACTUAL_VALUE"},400);patch.actual_value=v;}
@@ -664,11 +665,11 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
 
    if(decision==="confirm"&&ap.client_id){
     try{
-     const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(ap.client_id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;const leadRows=vkId?await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1"):await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&client_id=eq."+encodeURIComponent(String(ap.client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
+     const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(ap.client_id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;const leadRows=vkId?await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(closed,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1"):await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(ap.studio_id))+"&client_id=eq."+encodeURIComponent(String(ap.client_id))+"&lead_status=not.in.(closed,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
      if(leadRows?.length){
       const lead=leadRows[0],now=new Date().toISOString();
-      await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id)),{method:"PATCH",body:JSON.stringify({lead_status:"booked",funnel_stage:"booking",client_id:ap.client_id,linked_appointment_id:ap.id,booked_at:lead.booked_at||now,stage_changed_at:lead.funnel_stage==="booking"?undefined:now,updated_at:now})});
-      await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${String(ap.studio_id)}::uuid,${String(lead.id)}::uuid,${String(lead.funnel_stage||"new")} ,'booking',${String(lead.lead_status||"new")},'booked','appointment_sync','Клиент подтвердил запись',${JSON.stringify({appointment_id:String(ap.id)})}::jsonb)`;
+      await db("tm_ai_leads?id=eq."+encodeURIComponent(String(lead.id))+"&studio_id=eq."+encodeURIComponent(String(ap.studio_id)),{method:"PATCH",body:JSON.stringify({lead_status:"booked",funnel_stage:"booked",client_id:ap.client_id,linked_appointment_id:ap.id,booked_at:lead.booked_at||now,stage_changed_at:lead.funnel_stage==="booked"?undefined:now,updated_at:now})});
+      await pg()`insert into private.tm_sales_stage_history(studio_id,lead_id,from_stage,to_stage,from_status,to_status,change_source,note,metadata) values (${String(ap.studio_id)}::uuid,${String(lead.id)}::uuid,${String(lead.funnel_stage||"new")} ,'booked',${String(lead.lead_status||"new")},'booked','appointment_sync','Клиент подтвердил запись',${JSON.stringify({appointment_id:String(ap.id)})}::jsonb)`;
      }
     }catch(leadSyncError){console.error("SALES_FUNNEL_CLIENT_CONFIRM_SYNC_FAILED",String(leadSyncError).slice(0,320));}
    }
@@ -1198,11 +1199,11 @@ if(["confirmed","completed"].includes(String(b.status||""))&&a[0].client_id){
  try{
   let leadRows:any[]=[];
   if(b.status==="completed")leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&linked_appointment_id=eq."+encodeURIComponent(String(a[0].id))+"&select=id,funnel_stage,lead_status,booked_at&limit=1");
-  const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(a[0].client_id))+"&studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;if(!leadRows?.length&&vkId)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(won,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
+  const clientRows=await db("tm_clients?id=eq."+encodeURIComponent(String(a[0].client_id))+"&studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&select=id,vk_user_id");const vkId=clientRows?.[0]?.vk_user_id;if(!leadRows?.length&&vkId)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&source_channel=eq.vk&external_user_id=eq."+encodeURIComponent(String(vkId))+"&lead_status=not.in.(closed,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");if(!leadRows?.length)leadRows=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(String(a[0].studio_id))+"&client_id=eq."+encodeURIComponent(String(a[0].client_id))+"&lead_status=not.in.(closed,lost)&select=id,funnel_stage,lead_status,booked_at&order=last_inbound_at.desc.nullslast&limit=1");
   if(leadRows?.length){
    const lead=leadRows[0],now=new Date().toISOString();
-   const nextStatus=b.status==="completed"?"won":"booked";
-   const nextStage=b.status==="completed"?String(lead.funnel_stage||"booking"):"booking";
+   const nextStatus=b.status==="completed"?"closed":"booked";
+   const nextStage=b.status==="completed"?"won":"booked";
    const leadPatch:any={lead_status:nextStatus,funnel_stage:nextStage,client_id:a[0].client_id,linked_appointment_id:a[0].id,booked_at:lead.booked_at||now,updated_at:now};
    if(b.status==="completed"){leadPatch.won_at=now;if(Number(a[0].price||0)>0)leadPatch.actual_value=Number(a[0].price);}
    if(nextStage!==String(lead.funnel_stage||"new"))leadPatch.stage_changed_at=now;
