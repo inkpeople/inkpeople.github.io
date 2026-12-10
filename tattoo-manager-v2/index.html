@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="tm-version" content="179">
+<meta charset="utf-8"><meta name="tm-version" content="180">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090c"><title>TATTOO MANAGER</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1515,7 +1515,23 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
  #view .tm-profile-stats>.tm-stat>.tm-stat-icon svg{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important}
 }
 </style>
-</head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
+<style id="tm-simple-request-center-180">
+.sales-metrics,.sales-toolbar,.sales-board,.sales-history{display:none!important}
+.sales-simple-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.sales-simple-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;padding:16px;text-align:left;border:1px solid #34313a;border-radius:16px;background:linear-gradient(145deg,#19191f,#111216);color:#f5f5f7}
+.sales-simple-card.is-active{border-color:#a74750;background:linear-gradient(145deg,#29191d,#171418);box-shadow:inset 3px 0 #e0444d}
+.sales-simple-count{font-size:27px;font-weight:850;line-height:1.1;color:#f06a71}
+.sales-simple-card b{font-size:14px;line-height:1.25}
+.sales-simple-card small{font-size:10px;line-height:1.4;color:#9da1a6}
+.sales-simple-list{margin-top:14px}
+.sales-simple-row{padding:14px 0;border-top:1px solid var(--line)}
+.sales-simple-row:first-of-type{border-top:0}
+.sales-simple-row-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sales-simple-row-head b{font-size:14px}
+.sales-simple-row-head span{font-size:10px;color:var(--muted);white-space:nowrap}
+.sales-simple-row p{font-size:12px;line-height:1.5;color:#b9bdc2;margin:6px 0 0;overflow-wrap:anywhere}
+@media(max-width:390px){.sales-simple-grid{gap:8px}.sales-simple-card{padding:13px;min-height:124px}.sales-simple-card b{font-size:13px}}
+</style></head><body><div id="tmSplash" role="status" aria-label="Загрузка TATTOO MANAGER"><div class="tm-splash-art" aria-hidden="true"><span class="tm-splash-orbit orbit-one"></span><span class="tm-splash-orbit orbit-two"></span><span class="tm-splash-crown">♛</span><span class="tm-splash-ink ink-one"></span><span class="tm-splash-ink ink-two"></span></div><div class="tm-splash-content"><div class="tm-splash-mark"><span>♛</span><b>TM</b></div><div class="tm-splash-title">TATTOO<br><em>MANAGER</em></div><div class="tm-splash-ai">STUDIO CONTROL SYSTEM</div><div class="tm-splash-caption">Твой тату-бизнес под контролем</div><div class="tm-splash-loader"><i></i></div><div class="tm-splash-version">ЗАГРУЗКА СИСТЕМЫ</div></div></div><script>window.setTimeout(()=>document.getElementById('tmSplash')?.classList.add('hide'),1750);</script>
 <script>
 (()=>{const show=(label,reason)=>{const view=document.getElementById('view');if(!view)return;const msg=String(reason&&reason.message||reason||'Неизвестная ошибка').slice(0,500);const loc=reason&&reason.filename?('\\nФайл: '+reason.filename+'\\nСтрока: '+reason.lineno+' · столбец: '+reason.colno):'';view.innerHTML='<section style="margin:24px 14px;padding:20px;border:1px solid #633238;border-radius:18px;background:#171719;color:#fff"><b style="font-size:18px">Не удалось запустить приложение</b><p style="color:#aaa;font-size:13px;line-height:1.5;white-space:pre-wrap">Ошибка: '+(msg+loc).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border-radius:12px;background:#333;color:#fff;border:1px solid #666">Перезапустить</button></section>';const splash=document.getElementById('tmSplash');if(splash)splash.classList.add('hide');};window.addEventListener('error',e=>show('JS',{message:e.message,filename:e.filename,lineno:e.lineno,colno:e.colno}));window.addEventListener('unhandledrejection',e=>show('PROMISE',e.reason));window.setTimeout(()=>{const view=document.getElementById('view');if(view&&!view.innerHTML.trim())show('BOOT','Интерфейс не был отрисован за 5 секунд');},5000)})();
 </script>
@@ -1535,7 +1551,7 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 
 <button data-page="profile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>Профиль</button>
 <button data-page="masters"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 15a5 5 0 0 1 6.5 4"/></svg></span>Мастера</button>
-<button data-page="salesFunnel"><span class="icon" aria-hidden="true">↗</span>Воронка продаж</button> <button data-page="vkAnalytics"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span>Аналитика VK</button>
+<button data-page="salesFunnel"><span class="icon" aria-hidden="true">↗</span>Заявки</button> <button data-page="vkAnalytics"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span>Аналитика VK</button>
 <button data-page="social"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>Соцсети</button>
 <button data-page="status"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>Состояние</button>
 <button data-page="notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>Уведомления</button>
@@ -1658,36 +1674,41 @@ function notificationsPage(){
 }
 function heading(k,t,sub=''){return '<div class="eyebrow">'+k+'</div><div class="headrow"><div><h1>'+t+'</h1>'+(sub?'<div class="muted">'+sub+'</div>':'')+'</div></div>'}
 
-let salesFunnelCache=null;
+let salesFunnelCache=null;let salesFunnelSelected="new";
 const SALES_STAGES=[["new","Новая заявка"],["discovery","Выяснение потребности"],["value","Подбор решения"],["objection","Работа с сомнением"],["ready_to_book","Готов к записи"],["booking","Бронирование"],["booked","Записан"],["follow_up","Вернуться позже"],["human_handoff","Передача мастеру"],["won","Успешно завершена"],["lost","Потеряна"]];
 const SALES_STATUSES=[["new","Новая"],["in_progress","В работе"],["waiting_client","Ждём клиента"],["booked","Записан"],["closed","Успешно"],["lost","Потерян"]];
 function salesStageName(v){return SALES_STAGES.find(x=>x[0]===v)?.[1]||v||"—"}
 function salesStatusName(v){return SALES_STATUSES.find(x=>x[0]===v)?.[1]||v||"—"}
 function salesMoney(v){return Number(v||0).toLocaleString("ru-RU")+" ₽"}
 async function salesFunnelPage(){
- view.innerHTML=heading("SALES MANAGEMENT","Воронка продаж","Обращения из VK · потребность · следующий шаг · запись · результат")+'<div class="empty">Загружаем воронку…</div>';
+ view.innerHTML=heading("ЗАЯВКИ","Центр заявок","Здесь только обращения, которым может понадобиться твоё внимание")+'<div class="empty">Загружаем заявки…</div>';
  try{
   const d=await api("?section=funnel");salesFunnelCache=d;
-  const leads=d.leads||[],overview=d.overview||[],history=d.history||[];
-  const totals={active:leads.filter(x=>!["booked","closed","lost"].includes(x.lead_status)).length,booked:leads.filter(x=>x.lead_status==="booked").length,won:leads.filter(x=>x.lead_status==="closed"||x.funnel_stage==="won").length,lost:leads.filter(x=>x.lead_status==="lost"||x.funnel_stage==="lost").length,expected:leads.reduce((n,x)=>n+(Number(x.expected_value)||0),0),actual:leads.reduce((n,x)=>n+(Number(x.actual_value)||0),0)};
-  const stageColumns=SALES_STAGES.map(([stage,label])=>{
-   const rows=leads.filter(x=>x.funnel_stage===stage);
-   return '<section class="sales-column"><div class="sales-column-head"><b>'+esc(label)+'</b><span>'+rows.length+'</span></div>'+ (rows.length?rows.map(x=>{
-    const msg=(d.messages||[]).find(m=>String(m.lead_id)===String(x.id));
-    const q=x.qualification_data||{};
-    const title=x.client_name||(x.contact_name&&!/^VK ID\\s/i.test(x.contact_name)?x.contact_name:"Клиент "+String(x.external_user_id||"").slice(-4));
-    const details=[q.need_summary,q.desired_result,q.priority].filter(Boolean).join(" · ");
-    return '<article class="sales-card" data-sales-card="'+esc(x.id)+'"><div class="sales-card-top"><b>'+esc(title)+'</b><span class="sales-source">'+esc(String(x.source_channel||"").toUpperCase())+'</span></div><div class="sales-meta">'+esc(salesStatusName(x.lead_status))+' · '+esc(x.last_inbound_at?new Date(x.last_inbound_at).toLocaleDateString("ru-RU"):"дата не указана")+'</div>'+(x.ai_summary?'<p>'+esc(x.ai_summary)+'</p>':'')+(details?'<div class="sales-need"><b>Потребность:</b> '+esc(details)+'</div>':'')+(x.objection_type?'<div class="sales-objection">Сомнение: '+esc(x.objection_type)+'</div>':'')+(msg?.message_text?'<div class="sales-last"><b>Последнее сообщение</b><br>'+esc(String(msg.message_text).slice(0,260))+'</div>':'')+'<label class="sales-label">Этап<select data-sales-stage>'+SALES_STAGES.map(([v,n])=>'<option value="'+v+'" '+(x.funnel_stage===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="sales-label">Статус<select data-sales-status>'+SALES_STATUSES.map(([v,n])=>'<option value="'+v+'" '+(x.lead_status===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="sales-label">Следующий шаг<input data-sales-action value="'+esc(x.next_action||"")+'" placeholder="Например: отправить примеры работ"></label><label class="sales-label">Дата следующего контакта<input type="date" data-sales-date value="'+esc(String(x.next_action_at||"").slice(0,10))+'"></label><label class="sales-label">Ожидаемая сумма, ₽<input type="number" min="0" max="10000000" step="500" data-sales-value value="'+(x.expected_value==null?"":Number(x.expected_value))+'" placeholder="Не указана"></label><label class="sales-label">Фактическая сумма, ₽<input type="number" min="0" max="10000000" step="500" data-sales-actual value="'+(x.actual_value==null?"":Number(x.actual_value))+'" placeholder="После завершения работы"></label><label class="sales-label">Причина потери заявки<input data-sales-lost-reason value="'+esc(x.lost_reason||"")+'" placeholder="Если клиент отказался"></label><label class="sales-consent"><input type="checkbox" data-sales-consent '+(x.followup_consent===true?'checked':'')+'> Клиент согласился на повторный контакт</label><button class="primary sales-save" data-sales-save="'+esc(x.id)+'">Сохранить изменения</button></article>';
-   }).join(""):'<div class="sales-empty">Пока нет заявок</div>')+'</section>';
-  }).join("");
-  const historyHtml=history.slice(0,12).map(h=>{const lead=leads.find(x=>String(x.id)===String(h.lead_id));return '<div class="sales-history-row"><b>'+esc(lead?.contact_name||"Заявка")+'</b><span>'+esc(salesStageName(h.from_stage))+' → '+esc(salesStageName(h.to_stage))+'</span><small>'+esc(h.changed_at?new Date(h.changed_at).toLocaleString("ru-RU"):"")+'</small></div>'}).join("");
-  view.innerHTML=heading("SALES MANAGEMENT","Воронка продаж","Управление заявками и движением к записи")+
-   '<div class="sales-metrics"><div><small>Активные заявки</small><b>'+totals.active+'</b></div><div><small>Записаны</small><b>'+totals.booked+'</b></div><div><small>Успешно завершены</small><b>'+totals.won+'</b></div><div><small>Потеряны</small><b>'+totals.lost+'</b></div><div><small>Ожидаемая выручка</small><b>'+salesMoney(totals.expected)+'</b></div><div><small>Фактическая выручка</small><b>'+salesMoney(totals.actual)+'</b></div></div>'+
-   '<div class="sales-toolbar"><span>Всего заявок: <b>'+leads.length+'</b> · История изменений: <b>'+history.length+'</b></span><button class="secondary" id="salesRefresh">Обновить</button></div>'+
-   '<div class="sales-board">'+stageColumns+'</div>'+
-   '<section class="panel sales-history"><div class="panelhead"><b>История движения по воронке</b><span class="tag">'+history.length+'</span></div>'+(historyHtml||'<div class="sales-empty">История появится после первого изменения этапа</div>')+'</section>';
- }catch(err){view.innerHTML=heading("SALES MANAGEMENT","Воронка продаж","Не удалось загрузить данные")+'<section class="panel"><div class="notice">'+esc(err.message)+'</div><button class="secondary" id="salesRefresh">Повторить</button></section>'}
+  const leads=d.leads||[];
+  const buckets=[
+   {id:"new",title:"Новые обращения",hint:"Новые и ещё обрабатываемые заявки",test:x=>!["booked","closed","lost"].includes(x.lead_status)&&["new","discovery","value","objection","human_handoff"].includes(x.funnel_stage)},
+   {id:"waiting",title:"Ждут решения",hint:"Клиенты, которым нужно определиться",test:x=>!["booked","closed","lost"].includes(x.lead_status)&&["follow_up"].includes(x.funnel_stage)||(!["booked","closed","lost"].includes(x.lead_status)&&x.lead_status==="waiting_client"&&!["ready_to_book","booking"].includes(x.funnel_stage))},
+   {id:"ready",title:"Готовы записаться",hint:"Можно переходить к выбору даты",test:x=>!["booked","closed","lost"].includes(x.lead_status)&&["ready_to_book","booking"].includes(x.funnel_stage)},
+   {id:"booked",title:"Уже записаны",hint:"Запись подтверждена",test:x=>x.lead_status==="booked"||x.funnel_stage==="booked"}
+  ];
+  const assigned=new Set();
+  const groups=buckets.map(b=>({...b,rows:leads.filter(x=>{if(assigned.has(String(x.id))||!b.test(x))return false;assigned.add(String(x.id));return true;})}));
+  const selected=salesFunnelSelected||"new";
+  const active=groups.find(g=>g.id===selected)||groups[0];
+  const cards=groups.map(g=>'<button type="button" class="sales-simple-card '+(g.id===active.id?'is-active':'')+'" data-sales-bucket="'+g.id+'"><span class="sales-simple-count">'+g.rows.length+'</span><b>'+g.title+'</b><small>'+g.hint+'</small></button>').join("");
+  const list=active.rows.length?active.rows.map(x=>{
+   const title=x.client_name||(x.contact_name&&!/^VK ID\\s/i.test(x.contact_name)?x.contact_name:"Клиент "+String(x.external_user_id||"").slice(-4));
+   const q=x.qualification_data||{};
+   const context=x.ai_summary||q.need_summary||q.desired_result||"Обращение из VK";
+   const date=x.last_inbound_at?new Date(x.last_inbound_at).toLocaleDateString("ru-RU"):"";
+   return '<article class="sales-simple-row"><div class="sales-simple-row-head"><b>'+esc(title)+'</b><span>'+esc(date)+'</span></div><p>'+esc(String(context).slice(0,180))+'</p></article>';
+  }).join(""):'<div class="sales-empty">В этой категории пока нет заявок.</div>';
+  view.innerHTML=heading("ЗАЯВКИ","Центр заявок","Показываем только то, что помогает не терять обращения")+
+   '<div class="sales-simple-grid">'+cards+'</div>'+
+   '<section class="panel sales-simple-list"><div class="panelhead"><b>'+active.title+'</b><button class="link" id="salesRefresh">Обновить</button></div>'+list+'</section>';
+ }catch(err){view.innerHTML=heading("ЗАЯВКИ","Центр заявок","Не удалось загрузить обращения")+'<section class="panel"><div class="notice">'+esc(err.message)+'</div><button class="secondary" id="salesRefresh">Повторить</button></section>'}
 }
+
 function render(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const pages={home,calendar,projects:projectsPage,clients:clientPage,tools,finance,profile,masters:mastersPage,social:socialPage,vkAnalytics:vkAnalyticsPage,salesFunnel:salesFunnelPage,status:statusPage,notifications:notificationsPage,instructions};try{if(typeof pages[page]!=='function')throw new Error('Раздел не найден: '+page);pages[page]()}catch(err){console.error('TATTOO MANAGER PAGE ERROR ['+page+']',err);const message=String(err&&err.message||err||'Неизвестная ошибка');view.innerHTML=heading('ОШИБКА РАЗДЕЛА','Не удалось открыть календарь','Диагностика ошибки')+'<section class="panel"><div class="notice" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(message)+'</div><button class="secondary" style="width:100%;margin-top:12px" data-go="home">Вернуться на главную</button></section>';}}
 function home(){
  const todayKey=localISO(new Date());
@@ -2308,6 +2329,7 @@ async function loadFinance(){
 
 
 document.body.addEventListener('click',async e=>{
+ const bucket=e.target.closest('[data-sales-bucket]');if(bucket){salesFunnelSelected=bucket.dataset.salesBucket;salesFunnelPage();return}
  const refresh=e.target.closest('#salesRefresh');if(refresh){salesFunnelPage();return}
  const saveButton=e.target.closest('[data-sales-save]');if(!saveButton)return;
  const card=saveButton.closest('[data-sales-card]');if(!card)return;
