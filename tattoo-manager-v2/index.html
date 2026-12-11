@@ -2876,4 +2876,56 @@ body > .booking-picker-backdrop .booking-client-meta{color:#777f7f!important;fon
  #projectClientOptions .booking-client-copy b{font-size:15px}
  #projectClientOptions .booking-client-copy small{font-size:12px}
 }
+
+/* FINAL OVERRIDE — mobile More menu */
+#nav.nav{isolation:isolate}
+#nav #navExtra.nav-extra{
+  position:absolute!important;
+  z-index:9999!important;
+  inset:auto 8px calc(100% + 10px) auto!important;
+  width:min(320px,calc(100vw - 32px))!important;
+  max-height:calc(100dvh - 160px - env(safe-area-inset-top))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  padding:8px!important;
+  box-sizing:border-box!important;
+  background:#17121e!important;
+  background-color:#17121e!important;
+  opacity:1!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border:1px solid #563b60!important;
+  border-radius:17px!important;
+  box-shadow:0 16px 42px #000b!important;
+}
+#nav #navExtra.nav-extra[hidden]{display:none!important}
+#nav #navExtra.nav-extra>button{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  padding:9px 12px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  color:#e4dbe8!important;
+  text-align:left!important;
+  white-space:normal!important;
+  font-size:13px!important;
+}
+#nav #navExtra.nav-extra>button .icon{flex:0 0 24px!important;width:24px!important;text-align:center!important}
+#nav #navExtra.nav-extra>button.active{background:#38223e!important;color:#fff!important}
+
 </style></body></html>
