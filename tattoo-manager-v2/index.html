@@ -832,6 +832,53 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 
 .sales-metrics{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:9px;margin:12px 0 16px}.sales-metrics>div{background:linear-gradient(145deg,#19151d,#101014);border:1px solid #342b3b;border-radius:13px;padding:12px;min-width:0}.sales-metrics small{display:block;color:var(--muted);font-size:10px;line-height:1.35}.sales-metrics b{display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}.sales-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:var(--muted);font-size:12px}.sales-board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:10px;overflow-x:auto;align-items:start;padding-bottom:8px}.sales-column{background:#0d0d11;border:1px solid #29242f;border-radius:14px;padding:10px;min-width:0}.sales-column-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 10px;font-size:12px}.sales-column-head span{background:#292331;border-radius:20px;padding:3px 8px;color:#d9c6eb}.sales-card{background:linear-gradient(150deg,#19171d,#111115);border:1px solid #39313e;border-radius:12px;padding:11px;margin-bottom:9px;min-width:0}.sales-card:last-child{margin-bottom:0}.sales-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.sales-card-top b{font-size:13px;overflow-wrap:anywhere}.sales-source{font-size:9px;color:#c5a5dc;border:1px solid #624b70;border-radius:20px;padding:3px 6px}.sales-meta{font-size:10px;color:var(--muted);margin:5px 0 8px}.sales-card p,.sales-need,.sales-objection,.sales-last{font-size:11px;line-height:1.45;margin:7px 0;color:#ddd}.sales-need{color:#d9c6eb}.sales-objection{color:#ffc58c}.sales-last{background:#0b0b0e;border-radius:8px;padding:8px;color:#c8c4ce;overflow-wrap:anywhere}.sales-label{display:block;font-size:10px;color:var(--muted);margin-top:8px}.sales-label input,.sales-label select{display:block;width:100%;margin-top:4px;box-sizing:border-box;background:#09090c;border:1px solid #39343f;border-radius:8px;padding:8px;color:var(--text);font:inherit;font-size:11px}.sales-consent{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);margin:10px 0}.sales-save{width:100%;padding:9px;font-size:11px}.sales-empty{font-size:11px;color:var(--muted);padding:16px 8px;text-align:center}.sales-terminal,.sales-history{margin-top:14px}.sales-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:11px}.sales-history-row:first-of-type{border-top:0}.sales-history-row small{color:var(--muted);white-space:nowrap}@media(max-width:900px){.sales-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.sales-board{grid-template-columns:repeat(11,minmax(260px,82vw))}}@media(max-width:520px){.sales-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-toolbar{align-items:flex-start}.sales-history-row{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* FIX: stable opaque mobile "More" menu */
+.nav-extra{
+  position:absolute!important;
+  z-index:1000!important;
+  right:8px!important;
+  bottom:calc(100% + 10px)!important;
+  width:min(300px,calc(100vw - 32px))!important;
+  max-height:calc(100dvh - 150px - env(safe-area-inset-top))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:3px!important;
+  padding:8px!important;
+  background:#17121e!important;
+  opacity:1!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border:1px solid #563b60!important;
+  border-radius:17px!important;
+  box-shadow:0 16px 42px #000b!important;
+}
+.nav-extra[hidden]{display:none!important}
+.nav-extra button{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  padding:9px 12px!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  color:#e4dbe8!important;
+  white-space:normal!important;
+  text-align:left!important;
+  font-size:13px!important;
+}
+.nav-extra button .icon{flex:0 0 24px!important;width:24px!important;text-align:center!important}
+.nav-extra button.active{background:#38223e!important;color:#fff!important}
+
 </style><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -1551,7 +1598,8 @@ body{background:radial-gradient(ellipse at 82% 4%,#260c2d55,transparent 35%),rad
 
 <button data-page="profile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>Профиль</button>
 <button data-page="masters"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 15a5 5 0 0 1 6.5 4"/></svg></span>Мастера</button>
-<button data-page="salesFunnel"><span class="icon" aria-hidden="true">↗</span>Заявки</button>\n<button data-page="salesAnalytics"><span class="icon" aria-hidden="true">▥</span>Аналитика продаж</button> <button data-page="vkAnalytics"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span>Аналитика VK</button>
+<button data-page="salesFunnel"><span class="icon" aria-hidden="true">↗</span>Заявки</button>
+<button data-page="salesAnalytics"><span class="icon" aria-hidden="true">▥</span>Аналитика продаж</button> <button data-page="vkAnalytics"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span>Аналитика VK</button>
 <button data-page="social"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>Соцсети</button>
 <button data-page="status"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>Состояние</button>
 <button data-page="notifications"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>Уведомления</button>
