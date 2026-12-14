@@ -1,4 +1,4 @@
-name: Playwright Skill Setup
+name: Playwright Skill Setup and E2E
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
       - work/tattoo-manager-2026-12-07
     paths:
       - ".agents/skills/playwright-skill/**"
+      - "tattoo-manager-v2/index.html"
+      - "tests/**"
       - ".github/workflows/playwright-skill-check.yml"
   workflow_dispatch:
 
@@ -13,8 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  setup:
-    name: Install Playwright and Chromium
+  setup-and-test:
+    name: Install Playwright, launch Chromium, run E2E
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -34,3 +36,7 @@ jobs:
       - name: Verify Chromium launches
         run: |
           node -e "const { chromium } = require('./.agents/skills/playwright-skill/node_modules/playwright'); (async () => { const browser = await chromium.launch({ headless: true }); console.log('Playwright Chromium launch: OK'); await browser.close(); })().catch(error => { console.error(error); process.exit(1); });"
+
+      - name: Run Tattoo Manager E2E tests
+        run: npm test
+        working-directory: .agents/skills/playwright-skill
