@@ -1,0 +1,36 @@
+name: Playwright Skill Setup
+
+on:
+  push:
+    branches:
+      - work/tattoo-manager-2026-12-07
+    paths:
+      - ".agents/skills/playwright-skill/**"
+      - ".github/workflows/playwright-skill-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Install Playwright and Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .agents/skills/playwright-skill/package-lock.json
+
+      - name: Install Playwright and Chromium
+        run: npm run setup
+        working-directory: .agents/skills/playwright-skill
+
+      - name: Verify Chromium launches
+        run: |
+          node -e "const { chromium } = require('./.agents/skills/playwright-skill/node_modules/playwright'); (async () => { const browser = await chromium.launch({ headless: true }); console.log('Playwright Chromium launch: OK'); await browser.close(); })().catch(error => { console.error(error); process.exit(1); });"
