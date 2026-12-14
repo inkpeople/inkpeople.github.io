@@ -1,0 +1,10 @@
+project_id = "ndetzxmpkfqcbzftaxtv"
+
+[functions.tattoo-manager-api]
+verify_jwt = false
+
+[functions.tattoo-manager-ai]
+verify_jwt = false
+
+[functions.vk-lead-form-webhook]
+verify_jwt = false
