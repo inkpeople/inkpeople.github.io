@@ -5,7 +5,7 @@
   "author": "lackeyjb",
   "main": "run.js",
   "scripts": {
-    "test": "node --test ../../tests/*.test.js",
+    "test": "node --test ../../../tests/*.test.js",
     "setup": "npm install && npx playwright install chromium",
     "install-all-browsers": "npx playwright install chromium firefox webkit"
   },
