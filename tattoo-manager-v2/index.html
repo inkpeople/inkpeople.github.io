@@ -2229,13 +2229,17 @@ async function runAiBookingCheck(silent=false){
  if(!message)throw new Error('Вставь сообщение клиента для анализа ИИ');
  if(!(tg&&tg.initData))throw new Error('Открой приложение через Telegram');
  let start=$('#bt')?.value||'',end=$('#bookingEnd')?.value||'';
- const toMin=v=>{const m=String(v||'').match(/^(\\d{2}):(\\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-1};
+ const toMin=v=>{const m=String(v||'').match(/^(\d{2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-1};
  const fromMin=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
  const request=async()=>{const response=await fetch(AI_BOOKING_CHECK_API,{method:'POST',headers:{'Content-Type':'application/json','x-telegram-init-data':tg.initData},body:JSON.stringify({messages:[{role:'user',content:message}],start_time:start,end_time:end})});const data=await response.json().catch(()=>({}));if(!response.ok||data.ok!==true)throw new Error(data.details||data.error||data.analysis_error?.error||'Не удалось проверить время');return data};
  let data=await request(),analysis=data.analysis||{},operator=analysis.time_operator,parsedStart=analysis.entities?.time||'',parsedEnd=analysis.time_end||'';
  if(analysis.intent!=='booking_request')throw new Error('ИИ не определил запрос на новую запись');
  if(analysis.needs_human||Number(analysis.confidence)<0.6)throw new Error('Нужна ручная проверка сообщения мастером');
  if(analysis.date_iso)$('#bd').value=analysis.date_iso;
+ if(analysis.entities?.client_name&&!$('#bookingClient').value)$('#bn').value=analysis.entities.client_name;
+ if(analysis.entities?.style)$('#bw').value=analysis.entities.style;
+ if(analysis.entities?.placement)$('#bp').value=analysis.entities.placement;
+ if(analysis.entities?.subject)$('#bi').value=analysis.entities.subject;
  if(!analysis.availability_check_ready)throw new Error(analysis.next_question||'В сообщении не хватает даты, времени, места или идеи татуировки');
  let changed=false,sm=toMin(start),em=toMin(end),pm=toMin(parsedStart),pe=toMin(parsedEnd);
  if(operator==='exact'&&pm>=0&&sm!==pm){sm=pm;changed=true}
@@ -2254,12 +2258,13 @@ async function runAiBookingCheck(silent=false){
  return {analysis,availability,start_time:start,end_time:end};
 }
 async function saveBookingForm(button){
- const type=$('#bookingType').value,name=$('#bn').value.trim(),date=$('#bd').value,time=$('#bt').value,clientId=$('#bookingClient').value||null,manual=['dayoff','cleaning','worktime'].includes(type),allDay=type==='dayoff',endTime=$('#bookingEnd')?.value||'',duration=allDay?0:Math.round(((()=>{const a=time.split(':').map(Number),b=endTime.split(':').map(Number);return (b[0]*60+b[1])-(a[0]*60+a[1])})())),price=Number($('#bPrice')?.value||0),paidAmount=Number($('#bPaidNow')?.value||0),aiMessage=$('#bookingAiMessage')?.value.trim()||'';
+ const type=$('#bookingType').value,clientId=$('#bookingClient').value||null,manual=['dayoff','cleaning','worktime'].includes(type),allDay=type==='dayoff',price=Number($('#bPrice')?.value||0),paidAmount=Number($('#bPaidNow')?.value||0),aiMessage=$('#bookingAiMessage')?.value.trim()||'';
+ let name=$('#bn').value.trim(),date=$('#bd').value,time=$('#bt').value,endTime=$('#bookingEnd')?.value||'',duration=allDay?0:Math.round((()=>{const a=time.split(':').map(Number),b=endTime.split(':').map(Number);return (b[0]*60+b[1])-(a[0]*60+a[1])})());
  if(!name||!date||(!allDay&&(!time||!endTime||duration<=0))||(['cleaning','worktime'].includes(type)&&(!Number.isInteger(duration)||duration<15||duration>720))){toast(allDay?'Заполни название и дату выходного':'Укажи название, дату, время начала и окончания');return}
  if(!manual&&(!Number.isFinite(price)||price<0||!Number.isFinite(paidAmount)||paidAmount<0||paidAmount>price)){toast('Фактически полученная сумма не может быть больше стоимости работы');return}
- if(aiMessage&&!manual){try{await runAiBookingCheck(true)}catch(err){toast('ИИ не разрешил создание записи: '+err.message);return}}
+ if(aiMessage&&!manual){try{await runAiBookingCheck(true);name=$('#bn').value.trim();date=$('#bd').value;time=$('#bt').value;endTime=$('#bookingEnd').value;duration=Math.round((()=>{const a=time.split(':').map(Number),b=endTime.split(':').map(Number);return (b[0]*60+b[1])-(a[0]*60+a[1])})())}catch(err){toast('ИИ не разрешил создание записи: '+err.message);return}}
  const conflicts=allDay?scheduleDayConflicts(date):scheduleConflicts(date,time,duration,null);
- if(conflicts.length&&!confirm((allDay?'На этот день уже есть события:':'В расписании есть конфликт:')+'\\n'+conflicts.join('\\n')+'\\n\\nВсё равно сохранить событие? Существующие записи не изменятся.'))return;
+ if(conflicts.length&&!confirm((allDay?'На этот день уже есть события:':'В расписании есть конфликт:')+'\\n'+conflicts.join('\n')+'\\n\\nВсё равно сохранить событие? Существующие записи не изменятся.'))return;
  if(!serverConnected){toast('Нет связи с сервером — событие не сохранено. Проверь статус подключения.');return}
  button.disabled=true;button.textContent='Сохраняем…';
  try{
