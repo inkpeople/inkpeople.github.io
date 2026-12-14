@@ -186,6 +186,7 @@ async function onText(chat: number, user: any, text: string) {
     const ownStudio = await studioFor(id);
     if (ownStudio) await saveRole(id, "master", ownStudio.id);
     const payload = startMatch[1] || "";
+    if(payload.startsWith("student_")){const code=payload.slice(8).toUpperCase();if(!/^[A-F0-9]{10}$/.test(code)){await send(chat,"Код ученика некорректен. Попросите мастера выдать новую ссылку.");return;}const matches=await db("tm_students?invite_code=eq."+encodeURIComponent(code)+"&status=eq.active&select=id,full_name");if(!matches.length){await send(chat,"Приглашение не найдено или уже недействительно. Попросите мастера проверить код.");return;}const url="https://inkpeople.github.io/tattoo-manager-v2/student.html?code="+encodeURIComponent(code);await send(chat,"Вам открыт доступ в кабинет ученика. Нажмите кнопку ниже, чтобы подключить свой Telegram и посмотреть расписание и задания.",[[{text:"Открыть кабинет ученика",web_app:{url}}]]);return;}
     if(payload.startsWith("link_")){await redeemClientLink(chat,id,payload.slice(5));return;}
     if (payload.startsWith("studio_")) {
       let studioPayload = payload.slice(7), referralCode = "";
