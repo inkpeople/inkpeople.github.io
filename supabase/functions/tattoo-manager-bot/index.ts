@@ -132,11 +132,11 @@ async function clearReg(id: number) {
   await db("tm_bot_registration?telegram_user_id=eq." + id, "DELETE");
 }
 async function chooseRole(chat: number) {
-  await send(chat, "🖤 TATTOO MANAGER AI\n\nВаша личная система для тату-индустрии.\n\nМастеру — клиенты, записи, календарь и финансы.\nКлиенту — личные записи, референсы и связь с мастером.\n\nДля продолжения выберите свой профиль:", [[
-    { text: "🎨 Я тату-мастер", callback_data: "role_master" },
-    { text: "👤 Я клиент", callback_data: "role_client" },
-    { text: "🎓 Я ученик", callback_data: "role_student" },
-  ]]);
+  await send(chat, "🖤 TATTOO MANAGER AI\n\nВаша система для тату-индустрии.\n\nВыберите свой профиль:", [
+    [{ text: "🎨 Я тату-мастер", callback_data: "role_master" }],
+    [{ text: "👤 Я клиент", callback_data: "role_client" }],
+    [{ text: "🎓 Я ученик", callback_data: "role_student" }],
+  ]);
 }
 async function cabinetMenu(chat: number, id: number) {
   const list = await roles(id);
