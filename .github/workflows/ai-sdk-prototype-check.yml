@@ -1,0 +1,29 @@
+name: AI SDK Edge Prototype Check
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/ai-sdk-prototype/**"
+      - ".github/workflows/ai-sdk-prototype-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check prototype
+        run: deno check supabase/functions/ai-sdk-prototype/index.ts supabase/functions/ai-sdk-prototype/index_test.ts
+
+      - name: Run smoke tests
+        run: deno test --allow-env supabase/functions/ai-sdk-prototype/index_test.ts
