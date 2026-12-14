@@ -1,6 +1,12 @@
 name: AI SDK Edge Prototype Check
 
 on:
+  push:
+    branches:
+      - "experiment/**"
+    paths:
+      - "supabase/functions/ai-sdk-prototype/**"
+      - ".github/workflows/ai-sdk-prototype-check.yml"
   pull_request:
     paths:
       - "supabase/functions/ai-sdk-prototype/**"
