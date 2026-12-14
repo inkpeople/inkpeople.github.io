@@ -135,6 +135,7 @@ async function chooseRole(chat: number) {
   await send(chat, "🖤 TATTOO MANAGER AI\n\nВаша личная система для тату-индустрии.\n\nМастеру — клиенты, записи, календарь и финансы.\nКлиенту — личные записи, референсы и связь с мастером.\n\nДля продолжения выберите свой профиль:", [[
     { text: "🎨 Я тату-мастер", callback_data: "role_master" },
     { text: "👤 Я клиент", callback_data: "role_client" },
+    { text: "🎓 Я ученик", callback_data: "role_student" },
   ]]);
 }
 async function cabinetMenu(chat: number, id: number) {
@@ -163,6 +164,11 @@ async function startRole(chat: number, id: number, role: string) {
       await saveReg(id, "master", "artist", {});
       await send(chat, "🎨 СОЗДАНИЕ ПРОФИЛЯ МАСТЕРА\\nЭтап 1 из 3\\n\\nКак вас представить клиентам? Напишите имя или творческий псевдоним.");
     }
+    return;
+  }
+  if (role === "student") {
+    await saveReg(id, "student", "student_code", {});
+    await send(chat, "🎓 ВХОД В КАБИНЕТ УЧЕНИКА\n\nВведите 10-значный код приглашения, который выдал мастер. Если у вас есть персональная ссылка, просто откройте её через Telegram.");
     return;
   }
   const pending = await reg(id);
@@ -254,6 +260,22 @@ async function onText(chat: number, user: any, text: string) {
   if (!state) { await send(chat, "Отправьте /start, чтобы открыть или создать личный кабинет."); return; }
   const value = safe(text);
   if (!value) { await send(chat, "Отправьте ответ текстом."); return; }
+  if (state.step === "student_code") {
+    const code = value.toUpperCase().replace(/\s+/g, "");
+    if (!/^[A-F0-9]{10}$/.test(code)) {
+      await send(chat, "Код должен состоять из 10 символов A–F и цифр. Проверьте приглашение и отправьте код ещё раз.");
+      return;
+    }
+    const matches = await db("tm_students?invite_code=eq." + encodeURIComponent(code) + "&status=eq.active&select=id,full_name");
+    if (!matches.length) {
+      await send(chat, "Приглашение не найдено или уже недействительно. Попросите мастера проверить код или выдать новый.");
+      return;
+    }
+    await clearReg(id);
+    const url = "https://inkpeople.github.io/tattoo-manager-v2/student.html?code=" + encodeURIComponent(code);
+    await send(chat, "🎓 Приглашение подтверждено!\n\nДобро пожаловать в обучение Tattoo Manager. Откройте кабинет ученика, чтобы изучать материалы, выполнять задания и вести дневник практики.", [[{ text: "📚 Открыть кабинет ученика", web_app: { url } }]]);
+    return;
+  }
   if (state.step === "birthday_update") {
     const m=value.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
     if(!m){await send(chat,"Введите дату в формате ДД.ММ.ГГГГ.");return;}
@@ -409,6 +431,7 @@ async function onCallback(q: any) {
   } else if (q.data === "choose_role") await chooseRole(chat);
   else if (q.data === "role_master") await startRole(chat, Number(user.id), "master");
   else if (q.data === "role_client") await startRole(chat, Number(user.id), "client");
+  else if (q.data === "role_student") await startRole(chat, Number(user.id), "student");
   else if (q.data === "client_confirm" || q.data === "master_confirm") {
     const state = await reg(Number(user.id));
     if (!state) { await cabinetMenu(chat, Number(user.id)); return; }
