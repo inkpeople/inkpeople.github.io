@@ -387,6 +387,81 @@ async function onCallback(q: any) {
   const user = q.from;
   const chat = q.message?.chat?.id;
   if (!user || !chat) return;
+  // Telegram booking notifications use bc|<appointment_id>. Route this callback explicitly.
+  if (String(q.data || "").startsWith("bc|")) {
+    const appointmentId = String(q.data).split("|")[1] || "";
+    if (!appointmentId) {
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Не удалось определить запись.", show_alert: true });
+      return;
+    }
+    const rows = await db("tm_appointments?id=eq." + encodeURIComponent(appointmentId) + "&select=id,studio_id,client_id,client_telegram_user_id,client_name,requested_date,requested_time,status,client_confirmation_required,studio:tm_studios(owner_telegram_user_id),client:tm_clients(telegram_user_id)");
+    if (!rows.length) {
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Запись не найдена.", show_alert: true });
+      return;
+    }
+    const ap = rows[0];
+    const linkedClient = Array.isArray(ap.client) ? ap.client[0] : ap.client;
+    const studio = Array.isArray(ap.studio) ? ap.studio[0] : ap.studio;
+    const directClientId = Number(ap.client_telegram_user_id || 0);
+    const linkedClientId = Number(linkedClient?.telegram_user_id || 0);
+    if (Number(user.id) !== directClientId && Number(user.id) !== linkedClientId) {
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Подтвердить эту запись может только приглашённый клиент.", show_alert: true });
+      return;
+    }
+    if (ap.status === "confirmed" && ap.client_confirmation_required !== true) {
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Запись уже подтверждена." });
+      if (q.message?.message_id) await bot("editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+      return;
+    }
+    if (ap.status !== "pending" || ap.client_confirmation_required !== true) {
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Эту запись уже нельзя подтвердить.", show_alert: true });
+      return;
+    }
+    const updated = await db("tm_appointments?id=eq." + encodeURIComponent(appointmentId) + "&status=eq.pending&client_confirmation_required=eq.true", "PATCH", {
+      status: "confirmed",
+      client_telegram_user_id: Number(user.id),
+      client_confirmation_required: false,
+      updated_at: new Date().toISOString()
+    });
+    if (!updated?.length) {
+      const latest = await db("tm_appointments?id=eq." + encodeURIComponent(appointmentId) + "&select=status,client_confirmation_required");
+      const alreadyDone = latest?.[0]?.status === "confirmed" && latest?.[0]?.client_confirmation_required !== true;
+      await bot("answerCallbackQuery", { callback_query_id: q.id, text: alreadyDone ? "Запись уже подтверждена." : "Не удалось сохранить подтверждение. Попробуйте ещё раз.", show_alert: !alreadyDone });
+      if (alreadyDone && q.message?.message_id) await bot("editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+      return;
+    }
+    const masterId = Number(studio?.owner_telegram_user_id || 0);
+    if (masterId) {
+      const masterText = "✅ Клиент подтвердил запись\\n\\nКлиент: " + String(ap.client_name || "Клиент") +
+        "\\nДата: " + String(ap.requested_date || "") +
+        "\\nВремя: " + String(ap.requested_time || "").slice(0, 5);
+      try {
+        await send(masterId, masterText);
+      } catch (notifyError) {
+        try {
+          await db("tm_client_message_queue?on_conflict=idempotency_key", "POST", {
+            message_type: "master_booking_confirmation",
+            studio_id: ap.studio_id,
+            client_id: null,
+            target_type: "appointment",
+            target_id: ap.id,
+            telegram_user_id: masterId,
+            channel: "telegram",
+            status: "queued",
+            message_text: masterText,
+            scheduled_at: new Date().toISOString(),
+            idempotency_key: "master-booking-confirm:" + String(ap.id)
+          }, "resolution=ignore-duplicates,return=representation");
+        } catch (queueError) {
+          console.error("CLIENT_BOOKING_CONFIRM_MASTER_NOTIFY_FAILED", String(notifyError), String(queueError));
+        }
+      }
+    }
+    await bot("answerCallbackQuery", { callback_query_id: q.id, text: "Запись подтверждена!" });
+    if (q.message?.message_id) await bot("editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+    await send(chat, "Спасибо! Ваша запись подтверждена. Мастер получил уведомление.");
+    return;
+  }
   if (String(q.data||"").startsWith("vc|")) { await handleVisitConfirmation(q, Number(chat), Number(user.id), String(q.data)); return; }
   if (String(q.data||"").startsWith("vr|") || String(q.data||"").startsWith("vx|")) {
     const [action, kind, targetId] = String(q.data).split("|");
