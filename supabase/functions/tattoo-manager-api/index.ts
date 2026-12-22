@@ -87,6 +87,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
  const user=await telegramUser(req.headers.get("x-telegram-init-data")||"");
  if(req.method==="POST"){
   const b=await req.json();
+  if(req.headers.get("x-tm-role")==="client"){const blocked=await db("tm_clients?telegram_user_id=eq."+encodeURIComponent(String(user.id))+"&is_blacklisted=eq.true&select=id&limit=1");if(blocked?.length)return out({error:"CLIENT_BLOCKED",blocked:true},403);}
 
   if(b.action==="update_sales_lead"){
    const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
@@ -1118,7 +1119,8 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    }));
    return out({role:"master",studio:s[0],clients:enrichedClients,pendingReferrals,appointments:enrichedAppointments,calendarEvents,tasks,financeTransactions,financePlans,financePayments,inventoryItems,inventoryMovements,inventorySessionRuns,projects});
   }
-  const linkedClients=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id");
+  const linkedClients=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id,is_blacklisted");
+  if((linkedClients||[]).some((x:any)=>x.is_blacklisted===true))return out({role:"blocked",blocked:true});
   if(linkedClients?.length){const seenAt=new Date().toISOString();for(const linked of linkedClients){await db("tm_clients?id=eq."+encodeURIComponent(String(linked.id))+"&studio_id=eq."+encodeURIComponent(String(linked.studio_id)),{method:"PATCH",body:JSON.stringify({last_seen_at:seenAt})});}}
   const linkedClientIds=[...new Set((linkedClients||[]).map((x:any)=>String(x.id)))];
   const directAppointments=await db("tm_appointments?client_telegram_user_id=eq."+user.id+"&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required,duration_minutes&order=created_at.desc");
