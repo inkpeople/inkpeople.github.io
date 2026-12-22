@@ -87,7 +87,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
  const user=await telegramUser(req.headers.get("x-telegram-init-data")||"");
  if(req.method==="POST"){
   const b=await req.json();
-  if(req.headers.get("x-tm-role")==="client"){const blocked=await db("tm_clients?telegram_user_id=eq."+encodeURIComponent(String(user.id))+"&is_blacklisted=eq.true&select=id&limit=1");if(blocked?.length)return out({error:"CLIENT_BLOCKED",blocked:true},403);}
+  if(req.headers.get("x-tm-role")!=="master"){const blocked=await db("tm_clients?telegram_user_id=eq."+encodeURIComponent(String(user.id))+"&is_blacklisted=eq.true&select=id&limit=1");if(blocked?.length)return out({error:"CLIENT_BLOCKED",blocked:true},403);}
 
   if(b.action==="update_sales_lead"){
    const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
