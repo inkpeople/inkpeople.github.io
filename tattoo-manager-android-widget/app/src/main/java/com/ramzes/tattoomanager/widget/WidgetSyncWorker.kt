@@ -32,6 +32,8 @@ class WidgetSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 val body = it.body?.string().orEmpty()
                 if (it.code == 401 || it.code == 403) {
                     SecureStore.clear(applicationContext, "session_token")
+                    SecureStore.clear(applicationContext, "snapshot")
+                    TattooManagerWidget().updateAll(applicationContext)
                     return@withContext Result.failure()
                 }
                 if (!it.isSuccessful) return@withContext if (it.code >= 500) Result.retry() else Result.failure()
