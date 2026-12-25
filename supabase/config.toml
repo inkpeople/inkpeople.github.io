@@ -1,0 +1,83 @@
+project_id = "tattoo-manager-ai-recovery-local"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public", "private"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = false
+
+[functions]
+
+[functions.tattoo-manager-sync]
+verify_jwt = false
+
+[functions.tattoo-manager-vk-ai]
+verify_jwt = false
+
+[functions.tattoo-manager-widget-data]
+verify_jwt = false
+
+[functions.tm-ai-booking-check-telegram]
+verify_jwt = false
+
+[functions.tattoo-manager-notifications]
+verify_jwt = false
+
+[functions.tattoo-calendar-yandex]
+verify_jwt = false
+
+[functions.tattoo-student-portal]
+verify_jwt = false
+
+[functions.tattoo-manager-bot]
+verify_jwt = false
+
+[functions.tattoo-task-reminders]
+verify_jwt = false
+
+[functions.vk-callback]
+verify_jwt = false
+
+[functions.ai-sdk-prototype]
+verify_jwt = true
+
+[functions.tattoo-manager-social-oauth]
+verify_jwt = false
+
+[functions.tm-ai-booking-check]
+verify_jwt = true
+
+[functions.tattoo-manager-widget-auth]
+verify_jwt = false
+
+[functions.vk-archive-preflight]
+verify_jwt = false
+
+[functions.tattoo-manager-ai]
+verify_jwt = false
+
+[functions.tm-ai-calendar-availability]
+verify_jwt = true
+
+[functions.tattoo-manager-vk-ai-test]
+verify_jwt = true
+
+[functions.vk-lead-form-webhook]
+verify_jwt = false
+
+[functions.tattoo-calendar-apple]
+verify_jwt = false
+
+[functions.tattoo-manager-api]
+verify_jwt = false
+
+[functions.tattoo-calendar-yandex-callback]
+verify_jwt = false
