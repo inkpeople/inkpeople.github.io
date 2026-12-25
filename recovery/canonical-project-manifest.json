@@ -42,7 +42,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/tattoo-manager-notifications/index.ts",
       "canonical_path": "supabase/functions/tattoo-manager-notifications/index.ts",
-      "adapter_change": null
+      "adapter_change": "Two behavior-neutral TypeScript/runtime-contract corrections from Deno typecheck: move messageText to the queue-item scope so VK-to-Telegram fallback can use it in catch; replace an accidental PostgREST-style db(path, options) call with the existing postgres tagged-template insert."
     },
     {
       "slug": "tattoo-calendar-yandex",
@@ -74,7 +74,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/tattoo-task-reminders/index.ts",
       "canonical_path": "supabase/functions/tattoo-task-reminders/index.ts",
-      "adapter_change": null
+      "adapter_change": "Adds explicit Map<number, string> tuple typing for birthday lookup; behavior unchanged."
     },
     {
       "slug": "vk-callback",
