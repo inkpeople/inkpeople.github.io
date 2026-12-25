@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
       generated_at: now.toISOString(),
       date: today,
       today_appointments: todays.length,
-      pending_appointments: todays.filter((item: any) => ["pending", "reschedule_pending"].includes(String(item.status))).length,
+      pending_appointments: todays.filter((item: any) => String(item.status) === "pending").length,
       upcoming,
       today_revenue: sum(incomeToday),
       month_revenue: sum(incomeMonth),
