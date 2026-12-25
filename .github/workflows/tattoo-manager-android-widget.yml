@@ -1,9 +1,9 @@
 name: Tattoo Manager Android widget checks
 
 on:
-  pull_request:
+  push:
     branches:
-      - master
+      - feature/tattoo-manager-android-widget
     paths:
       - '.github/workflows/tattoo-manager-android-widget.yml'
       - 'tattoo-manager-android-widget/**'
