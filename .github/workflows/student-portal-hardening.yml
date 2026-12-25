@@ -41,6 +41,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/student-portal-ui.smoke.mjs
+      - run: node tests/student-portal-functional.smoke.mjs
 
   sql-isolated:
     runs-on: ubuntu-latest
