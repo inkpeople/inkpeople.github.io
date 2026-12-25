@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const origin = "http://student-portal-functional.test";
 const html = readFileSync("tattoo-manager-v2/student.html", "utf8");
 const api = "**/functions/v1/**";
+const cors = { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-telegram-init-data, x-student-session, x-tm-role" };
 const today = new Date();
 const date = (offset) => {
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
@@ -38,24 +39,24 @@ try {
     const req = route.request();
     const url = req.url();
     const method = req.method();
-    if (method === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-telegram-init-data, x-student-session, x-tm-role" } });
+    if (method === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     if (url.includes("tattoo-student-portal")) {
       if (method === "GET") {
         apiCalls.push("GET:student");
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(fixture) });
+        return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(fixture) });
       }
       const body = req.postDataJSON();
       apiCalls.push("POST:" + body.action);
       if (body.action === "complete_lesson" || body.action === "submit_assignment") {
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synthetic: true }) });
+        return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ ok: true, synthetic: true }) });
       }
-      return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "UNEXPECTED_SYNTHETIC_ACTION" }) });
+      return route.fulfill({ status: 400, headers: cors, contentType: "application/json", body: JSON.stringify({ error: "UNEXPECTED_SYNTHETIC_ACTION" }) });
     }
     if (url.includes("tattoo-manager-ai")) {
       apiCalls.push("AI:student");
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ answer: "Синтетический ответ ИИ-преподавателя." }) });
+      return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ answer: "Синтетический ответ ИИ-преподавателя." }) });
     }
-    return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "UNEXPECTED_REQUEST" }) });
+    return route.fulfill({ status: 404, headers: cors, contentType: "application/json", body: JSON.stringify({ error: "UNEXPECTED_REQUEST" }) });
   });
   await page.goto(origin + "/student.html", { waitUntil: "domcontentloaded" });
   await page.getByText("Привет, Тестовый!", { exact: false }).waitFor();
