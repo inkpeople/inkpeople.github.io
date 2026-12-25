@@ -71,7 +71,6 @@ The branch is a review candidate, not production-ready. Deno checks, browser tes
 - Passed 14/14 direct static assertions against the current branch sources.
 - Passed 7/7 repository static regression tests in an isolated JavaScript harness using the fetched branch files.
 - Passed JavaScript syntax parsing for all 5 inline script blocks in the learner and master pages after fixing a pre-existing malformed spread in the learner request headers. The same malformed header expression was present on `master`; the fix exists only in this branch.
-- Passed 6/6 assertions from `tests/student-portal-hardening.test.mjs` in an isolated JavaScript harness using the fetched branch files.
 - Added a Playwright smoke test for Telegram-present / Telegram-absent UI behavior and a PostgreSQL test for the rate-limit RPC and ACLs. Their scripts parse, but neither runtime test has been executed.
 - GitHub Actions was triggered twice, but both runs ended with `startup_failure` and zero jobs. No runner logs or job results were available; this is not a test pass.
 - The available execution container has Node and Chromium but no Deno, PostgreSQL client/server, Docker, Playwright, or Puppeteer. Network access is unavailable, so those runtimes could not be installed locally.
