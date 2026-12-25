@@ -9,6 +9,10 @@
 - Read-only reference БД: типы, каталог 64 таблиц, 16 SQL-функций и 50 записей migration history.
 - Инвентарь: [function-manifest.json](function-manifest.json)
 - Технический отчёт: [RESTORE_REPORT.md](RESTORE_REPORT.md)
+- Каноническая структура проекта: [supabase/](../supabase/)
+- Карта восстановленных путей: [canonical-project-manifest.json](canonical-project-manifest.json)
+- Синтетические проверки VK/Telegram: [ai-channel-integration.test.ts](../tests/ai-channel-integration.test.ts)
+- CI проверки: [ai-system-recovery.yml](../.github/workflows/ai-system-recovery.yml)
 - Снимок схемы БД и миграций: [database/README.md](database/README.md)
 
 Важно: snapshot не развёртывает функции и не содержит значений production secrets или копий пользовательских данных. Слияние в master не выполнялось.
