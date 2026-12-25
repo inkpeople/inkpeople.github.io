@@ -82,7 +82,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/vk-callback/index.ts",
       "canonical_path": "supabase/functions/vk-callback/index.ts",
-      "adapter_change": "Only exports handleVkCallback and guards Deno.serve with import.meta.main for direct synthetic tests."
+      "adapter_change": "Exports handleVkCallback, declares the Supabase EdgeRuntime.waitUntil type, and derives notification/lead-form function targets from SUPABASE_URL (local default is localhost) with optional URL overrides instead of hard-coded production URLs."
     },
     {
       "slug": "ai-sdk-prototype",
@@ -130,7 +130,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/tattoo-manager-ai/index.ts",
       "canonical_path": "supabase/functions/tattoo-manager-ai/index.ts",
-      "adapter_change": null
+      "adapter_change": "Behavior-neutral TypeScript fix: use a nullable-safe Telegram user ID in master/client context lookup; student flow remains unchanged."
     },
     {
       "slug": "tm-ai-calendar-availability",
@@ -146,7 +146,7 @@
       "verify_jwt": true,
       "archive_path": "recovery/edge-functions/tattoo-manager-vk-ai-test/index.ts",
       "canonical_path": "supabase/functions/tattoo-manager-vk-ai-test/index.ts",
-      "adapter_change": null
+      "adapter_change": "Behavior-neutral type/runtime guards: fail clearly when DATABASE_URL is missing and type provider configuration as fixed tuples."
     },
     {
       "slug": "vk-lead-form-webhook",
@@ -154,7 +154,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/vk-lead-form-webhook/index.ts",
       "canonical_path": "supabase/functions/vk-lead-form-webhook/index.ts",
-      "adapter_change": null
+      "adapter_change": "JSON-normalizes the metadata object before passing it to postgres sql.json, ensuring unknown VK payload fields are serializable JSON."
     },
     {
       "slug": "tattoo-calendar-apple",
