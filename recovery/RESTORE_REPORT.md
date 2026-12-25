@@ -122,7 +122,7 @@ VK-обработчик содержит анализ изображений/р�
 
 Полная карта путей и версий: `recovery/canonical-project-manifest.json`.
 
-Три функции получили тестируемую обёртку. По результатам Deno typecheck также внесены четыре поведенчески нейтральные TypeScript/runtime-contract коррекции в трёх функциях:
+Три функции получили тестируемую обёртку. По результатам Deno typecheck также внесены пять поведенчески нейтральных TypeScript/runtime-contract коррекций в трёх функциях:
 - `tattoo-manager-bot` экспортирует `handleTelegramWebhook`;
 - `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`, получает явный тип `Set<string>` и сохраняет текст входящего сообщения для безопасного vision fallback в `catch`;
 - `vk-callback` экспортирует `handleVkCallback`;
