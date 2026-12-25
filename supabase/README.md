@@ -11,7 +11,7 @@ The live source snapshot is mirrored into the standard Supabase CLI layout:
 
 Three handlers have only a testability wrapper change compared with the archived source:
 - `tattoo-manager-bot`: exported `handleTelegramWebhook`.
-- `tattoo-manager-vk-ai`: exported `handleVkAiRequest`.
+- `tattoo-manager-vk-ai`: exported `handleVkAiRequest`; two behavior-neutral TypeScript fixes were also applied after Deno identified a narrow Set type and a catch-scope variable error.
 - `vk-callback`: exported `handleVkCallback`.
 
 Their runtime behavior is unchanged: `Deno.serve` starts only when the file is run as the function entrypoint (`import.meta.main`). The original, unmodified source remains in `recovery/edge-functions/`.
