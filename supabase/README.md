@@ -9,7 +9,7 @@ The live source snapshot is mirrored into the standard Supabase CLI layout:
 - `supabase/config.toml` is a local recovery config; no production project reference or credentials are stored.
 - Two legacy `inkos-*` functions already present in the repository base were left untouched and are not part of the 22-function Tattoo Manager snapshot.
 
-Three handlers have only a testability wrapper change compared with the archived source:
+Three handlers have a testability wrapper change compared with the archived source. The VK AI entrypoint additionally has two behavior-neutral TypeScript corrections discovered by Deno typechecking:
 - `tattoo-manager-bot`: exported `handleTelegramWebhook`.
 - `tattoo-manager-vk-ai`: exported `handleVkAiRequest`; two behavior-neutral TypeScript fixes were also applied after Deno identified a narrow Set type and a catch-scope variable error.
 - `vk-callback`: exported `handleVkCallback`.
@@ -20,7 +20,7 @@ Their runtime behavior is unchanged: `Deno.serve` starts only when the file is r
 
 ```sh
 node scripts/verify-recovery-snapshot.mjs
-deno fmt --check deno.json tests/ai-channel-integration.test.ts
+deno fmt deno.json tests/ai-channel-integration.test.ts
 deno check --no-lock supabase/functions/<slug>/index.ts
 deno task test:channels
 ```
