@@ -55,11 +55,27 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - [x] no pending status or status CHECK migration added
 - [x] no production DB changes, function deployment, merge, or notification sent
 - [ ] Deno typecheck / lint in a configured local Supabase project
-- [ ] browser/UI test inside Telegram Mini App
-- [ ] test new registration, existing student invite-link, already-linked login, wrong/used invite, and Telegram expiry with isolated synthetic data
-- [ ] review rate-limit SQL with a local disposable database and verify grants
+- [ ] browser/UI test inside Telegram Mini App (Playwright smoke test is prepared but not executed)
+- [ ] integration-test new registration, existing student invite-link, already-linked login, wrong/used invite, and Telegram expiry with isolated synthetic data
+- [ ] review rate-limit SQL with a local disposable database and verify grants (SQL test script is prepared but not executed)
 - [ ] review complete diff before any production action
 
 ## Rollout boundary
 
 The branch is a review candidate, not production-ready. Deno checks, browser tests inside Telegram, isolated synthetic-data integration tests, and local SQL/grant verification remain outstanding. No deployment, migration, merge, or production data change is authorized by this branch preparation.
+
+## Test execution log — 2026-12-25
+
+- Passed 12/12 direct static assertions against the current branch sources.
+- Passed JavaScript syntax parsing for all 5 inline script blocks in the learner and master pages after fixing a pre-existing malformed spread in the learner request headers. The same malformed header expression was present on `master`; the fix exists only in this branch.
+- Passed 6/6 assertions from `tests/student-portal-hardening.test.mjs` in an isolated JavaScript harness using the fetched branch files.
+- Added a Playwright smoke test for Telegram-present / Telegram-absent UI behavior and a PostgreSQL test for the rate-limit RPC and ACLs. Their scripts parse, but neither runtime test has been executed.
+- GitHub Actions was triggered twice, but both runs ended with `startup_failure` and zero jobs. No runner logs or job results were available; this is not a test pass.
+- The available execution container has Node and Chromium but no Deno, PostgreSQL client/server, Docker, Playwright, or Puppeteer. Network access is unavailable, so those runtimes could not be installed locally.
+- No live Supabase project, production database, real student record, notification, or Telegram bot was used by these checks.
+
+## Newly found and corrected during test preparation
+
+- The learner page request-header object had a missing spread operator before the Telegram initData header. That syntax error existed on the base branch and prevented the inline learner script from parsing. It is corrected on this feature branch.
+- Previously issued student sessions could have silently bound a Telegram identity during a GET request. The session path now requires a valid Telegram initData header and an exact match to the student record's already-bound Telegram ID; it no longer auto-binds from an old session.
+- The master UI now has exactly one reachable invite-reissue handler; it calls the master-only API action that rotates the code for an unlinked student.
