@@ -158,7 +158,7 @@ CI workflow: `.github/workflows/ai-system-recovery.yml`. Он проверяет
 
 ## 9. Результат Deno CI
 
-<badge color="success">CI №30 — успешно</badge>
+**CI №30 — успешно**
 
 - Workflow run: [51764073364](https://github.com/inkpeople/inkpeople.github.io/actions/runs/51764073364)
 - Commit: `0d9d303759a2e4e13d43568fdb2c974b0de03ddf`
