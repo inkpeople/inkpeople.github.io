@@ -44,7 +44,7 @@ const transformForTest = (slug, source) => {
     source = source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
     source = source.replace(
       'const VK_GROUP_ID = 165526060;\nconst TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/tattoo-manager-notifications";\nconst LEAD_TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/vk-lead-form-webhook";',
-      'const VK_GROUP_ID = 165526060;\nconst supabaseUrl = (Deno.env.get("SUPABASE_URL") || "http://127.0.0.1:54321").replace(/\\\\/+$/, "");\nconst TARGET = Deno.env.get("TM_NOTIFICATIONS_FUNCTION_URL") || supabaseUrl + "/functions/v1/tattoo-manager-notifications";\nconst LEAD_TARGET = Deno.env.get("TM_LEAD_FORM_FUNCTION_URL") || supabaseUrl + "/functions/v1/vk-lead-form-webhook";'
+      'const VK_GROUP_ID = 165526060;\nconst supabaseUrl = (Deno.env.get("SUPABASE_URL") || "http://127.0.0.1:54321").replace(/\\/+$/, "");\nconst TARGET = Deno.env.get("TM_NOTIFICATIONS_FUNCTION_URL") || supabaseUrl + "/functions/v1/tattoo-manager-notifications";\nconst LEAD_TARGET = Deno.env.get("TM_LEAD_FORM_FUNCTION_URL") || supabaseUrl + "/functions/v1/vk-lead-form-webhook";'
     );
     return source.replace(
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
