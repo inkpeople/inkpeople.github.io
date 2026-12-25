@@ -1,0 +1,12 @@
+# Recovery snapshot — RAMZES AI / Tattoo Manager
+
+Это резервная копия исходников действующих Supabase Edge Functions на 2026-12-25.
+
+- Ветка: `recovery/ai-system-source-2026-12-25`
+- База: `master` commit `8fb2d36b35f27f7b884c73a9b4fd50436131baff`
+- Источник: связанный Supabase project `ndetzxmpkfqcbzftaxtv`
+- 22 функции, 26 исходных файлов.
+- Инвентарь: [function-manifest.json](function-manifest.json)
+- Технический отчёт: [RESTORE_REPORT.md](RESTORE_REPORT.md)
+
+Важно: snapshot не развёртывает функции и не содержит значений production secrets или копий пользовательских данных. Слияние в master не выполнялось.
