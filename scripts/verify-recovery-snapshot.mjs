@@ -6,6 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -42,6 +43,21 @@ const transformForTest = (slug, source) => {
     if (end < 0) throw new Error("Cannot locate VK callback handler terminator");
     return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
   }
+  if (slug === "tattoo-manager-notifications") {
+    source = source.replace(
+      "        if (!claimed.length) continue;\n        try {\n          if (item.client_id) {",
+      "        if (!claimed.length) continue;\n        let messageText = String(item.message_text || \"\").trim();\n        try {\n          if (item.client_id) {"
+    );
+    source = source.replace(
+      "          let messageText = String(item.message_text || \"\").trim();\n          messageText = messageText.replace",
+      "          messageText = String(item.message_text || \"\").trim();\n          messageText = messageText.replace"
+    );
+    source = source.replace(
+      '            await db("tm_client_message_queue?on_conflict=idempotency_key", {method:"POST",headers:{"Prefer":"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({message_type:"master_vk_booking_confirmation",studio_id:cfg.studio_id,client_id:null,target_type:"appointment",target_id:appointmentId,telegram_user_id:Number(ap.owner_telegram_user_id),scheduled_at:new Date().toISOString(),channel:"telegram",status:"queued",message_text:masterText,idempotency_key:"master-vk-booking-confirm:"+appointmentId})});',
+      "            await db()`insert into public.tm_client_message_queue(message_type,studio_id,client_id,target_type,target_id,telegram_user_id,scheduled_at,channel,status,message_text,idempotency_key)\n              values ('master_vk_booking_confirmation',${cfg.studio_id}::uuid,null,'appointment',${appointmentId}::uuid,${Number(ap.owner_telegram_user_id)},now(),'telegram','queued',${masterText},${\"master-vk-booking-confirm:\"+appointmentId})\n              on conflict (idempotency_key) do nothing`;"
+    );
+    return source;
+  }
   return source;
 };
 
@@ -63,7 +79,7 @@ for (const fn of manifest.functions) {
   }
   const secretPattern = /(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{15,}|AKIA[0-9A-Z]{16})/;
   if (secretPattern.test(canonical)) failures.push(fn.slug + ": possible hard-coded credential pattern");
-  console.log("OK", fn.slug, canonical.length, sha(canonical).slice(0, 12), wrapped.has(fn.slug) ? "testable-handler-export" : "byte-identical");
+  console.log("OK", fn.slug, canonical.length, sha(canonical).slice(0, 12), wrapped.has(fn.slug) ? (typeFixed.has(fn.slug) ? "testable-handler-export+type-fix" : "testable-handler-export") : (typeFixed.has(fn.slug) ? "type-fix" : "byte-identical"));
 }
 
 for (const slug of ["ai-sdk-prototype", "tm-ai-booking-check-telegram", "tm-ai-booking-check", "tm-ai-calendar-availability"]) {
