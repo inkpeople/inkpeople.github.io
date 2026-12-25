@@ -1,0 +1,3213 @@
+{
+  "snapshot_date": "2026-12-25",
+  "project_ref": "ndetzxmpkfqcbzftaxtv",
+  "schemas": [
+    "public",
+    "private"
+  ],
+  "table_count": 64,
+  "tables": [
+    {
+      "schema": null,
+      "name": "public.tm_studios",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "owner_user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_name",
+          "type": "text"
+        },
+        {
+          "name": "artist_name",
+          "type": "text"
+        },
+        {
+          "name": "city",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "slug",
+          "type": "text"
+        },
+        {
+          "name": "public_booking_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "owner_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "timezone",
+          "type": "text"
+        },
+        {
+          "name": "review_url",
+          "type": "text"
+        },
+        {
+          "name": "deposit_amount",
+          "type": "numeric"
+        },
+        {
+          "name": "deposit_method",
+          "type": "text"
+        },
+        {
+          "name": "deposit_recipient",
+          "type": "text"
+        },
+        {
+          "name": "deposit_details",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_clients",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "full_name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "telegram_link",
+          "type": "text"
+        },
+        {
+          "name": "vk_link",
+          "type": "text"
+        },
+        {
+          "name": "threads_link",
+          "type": "text"
+        },
+        {
+          "name": "instagram_link",
+          "type": "text"
+        },
+        {
+          "name": "website_link",
+          "type": "text"
+        },
+        {
+          "name": "other_links",
+          "type": "jsonb"
+        },
+        {
+          "name": "referral_code",
+          "type": "text"
+        },
+        {
+          "name": "return_reminders_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "vk_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "preferred_notification_channel",
+          "type": "text"
+        },
+        {
+          "name": "notifications_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "notification_consent_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "notification_consent_source",
+          "type": "text"
+        },
+        {
+          "name": "birthday",
+          "type": "date"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "review_requests_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "is_blacklisted",
+          "type": "boolean"
+        },
+        {
+          "name": "blacklist_reason",
+          "type": "text"
+        },
+        {
+          "name": "blacklisted_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_appointments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_name",
+          "type": "text"
+        },
+        {
+          "name": "client_contact",
+          "type": "text"
+        },
+        {
+          "name": "project_type",
+          "type": "text"
+        },
+        {
+          "name": "body_placement",
+          "type": "text"
+        },
+        {
+          "name": "idea",
+          "type": "text"
+        },
+        {
+          "name": "requested_date",
+          "type": "date"
+        },
+        {
+          "name": "requested_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "reschedule_count",
+          "type": "integer"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "client_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "client_username",
+          "type": "text"
+        },
+        {
+          "name": "proposed_date",
+          "type": "date"
+        },
+        {
+          "name": "proposed_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "proposal_note",
+          "type": "text"
+        },
+        {
+          "name": "proposal_previous_status",
+          "type": "text"
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer"
+        },
+        {
+          "name": "telegram_link",
+          "type": "text"
+        },
+        {
+          "name": "vk_link",
+          "type": "text"
+        },
+        {
+          "name": "threads_link",
+          "type": "text"
+        },
+        {
+          "name": "instagram_link",
+          "type": "text"
+        },
+        {
+          "name": "client_confirmation_required",
+          "type": "boolean"
+        },
+        {
+          "name": "deposit_rebooking_required",
+          "type": "boolean"
+        },
+        {
+          "name": "deposit_rebooking_requested_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "deposit_amount",
+          "type": "numeric"
+        },
+        {
+          "name": "deposit_paid_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "client_proposed_date",
+          "type": "date"
+        },
+        {
+          "name": "client_proposed_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "client_confirmation_channel",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_user_profiles",
+      "columns": [
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "name": "first_name",
+          "type": "text"
+        },
+        {
+          "name": "last_name",
+          "type": "text"
+        },
+        {
+          "name": "full_name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "preferred_studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "date_of_birth",
+          "type": "date"
+        },
+        {
+          "name": "referral_code",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_user_roles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_bot_registration",
+      "columns": [
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "step",
+          "type": "text"
+        },
+        {
+          "name": "draft",
+          "type": "jsonb"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_bot_settings",
+      "columns": [
+        {
+          "name": "setting_key",
+          "type": "text"
+        },
+        {
+          "name": "setting_value",
+          "type": "text"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_client_gallery",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "file_path",
+          "type": "text"
+        },
+        {
+          "name": "caption",
+          "type": "text"
+        },
+        {
+          "name": "mime_type",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_client_link_tokens",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "token_hash",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "used_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "redeemed_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_finance_transactions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "transaction_type",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        },
+        {
+          "name": "payment_method",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "transaction_date",
+          "type": "date"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "marketing_channel",
+          "type": "text"
+        },
+        {
+          "name": "calendar_event_id",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_finance_installment_plans",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric"
+        },
+        {
+          "name": "down_payment",
+          "type": "numeric"
+        },
+        {
+          "name": "installments_count",
+          "type": "integer"
+        },
+        {
+          "name": "frequency",
+          "type": "text"
+        },
+        {
+          "name": "start_date",
+          "type": "date"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_finance_installment_payments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "plan_id",
+          "type": "uuid"
+        },
+        {
+          "name": "installment_number",
+          "type": "integer"
+        },
+        {
+          "name": "due_date",
+          "type": "date"
+        },
+        {
+          "name": "amount_due",
+          "type": "numeric"
+        },
+        {
+          "name": "amount_paid",
+          "type": "numeric"
+        },
+        {
+          "name": "paid_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_client_references",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "file_path",
+          "type": "text"
+        },
+        {
+          "name": "mime_type",
+          "type": "text"
+        },
+        {
+          "name": "comment",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_calendar_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_date",
+          "type": "date"
+        },
+        {
+          "name": "event_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "created_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_inventory_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "quantity",
+          "type": "numeric"
+        },
+        {
+          "name": "unit",
+          "type": "text"
+        },
+        {
+          "name": "min_quantity",
+          "type": "numeric"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "unit_cost",
+          "type": "numeric"
+        },
+        {
+          "name": "usage_per_session",
+          "type": "numeric"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_inventory_movements",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "item_id",
+          "type": "uuid"
+        },
+        {
+          "name": "movement_type",
+          "type": "text"
+        },
+        {
+          "name": "quantity",
+          "type": "numeric"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "created_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "unit_cost",
+          "type": "numeric"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_tasks",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "due_date",
+          "type": "date"
+        },
+        {
+          "name": "due_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "reminder_sent_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "reminder_claimed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_task_reminder_guard",
+      "columns": [
+        {
+          "name": "id",
+          "type": "boolean"
+        },
+        {
+          "name": "secret_hash",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_visit_reminder_log",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "target_type",
+          "type": "text"
+        },
+        {
+          "name": "target_id",
+          "type": "uuid"
+        },
+        {
+          "name": "offset_minutes",
+          "type": "integer"
+        },
+        {
+          "name": "recipient_role",
+          "type": "text"
+        },
+        {
+          "name": "recipient_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_projects",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "body_placement",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "images",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "completion_percent",
+          "type": "integer"
+        },
+        {
+          "name": "dimensions",
+          "type": "text"
+        },
+        {
+          "name": "healing_stage",
+          "type": "text"
+        },
+        {
+          "name": "healing_notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_project_sessions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "project_id",
+          "type": "uuid"
+        },
+        {
+          "name": "session_number",
+          "type": "integer"
+        },
+        {
+          "name": "completed",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_client_message_queue",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "message_type",
+          "type": "text"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "target_type",
+          "type": "text"
+        },
+        {
+          "name": "target_id",
+          "type": "uuid"
+        },
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "scheduled_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "channel",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "message_text",
+          "type": "text"
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer"
+        },
+        {
+          "name": "last_error",
+          "type": "text"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_calendar_connections",
+      "columns": [
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "owner_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "account_email",
+          "type": "text"
+        },
+        {
+          "name": "access_token_encrypted",
+          "type": "text"
+        },
+        {
+          "name": "token_expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "oauth_state_hash",
+          "type": "text"
+        },
+        {
+          "name": "oauth_state_expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "connected_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_apple_calendar_connections",
+      "columns": [
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "owner_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "account_email",
+          "type": "text"
+        },
+        {
+          "name": "credentials_encrypted",
+          "type": "text"
+        },
+        {
+          "name": "principal_url",
+          "type": "text"
+        },
+        {
+          "name": "calendar_home_url",
+          "type": "text"
+        },
+        {
+          "name": "connected_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_master_friendships",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_low_id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_high_id",
+          "type": "uuid"
+        },
+        {
+          "name": "requested_by_studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_master_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "friendship_id",
+          "type": "uuid"
+        },
+        {
+          "name": "sender_studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "recipient_studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "body",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "read_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_referrals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "referrer_client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "referrer_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "referred_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "referred_client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "referred_appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "reward_appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "reward_amount",
+          "type": "numeric"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "earned_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "redeemed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_referral_visits",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "referrer_client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "referred_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "referred_name",
+          "type": "text"
+        },
+        {
+          "name": "referred_username",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_sync_config",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean"
+        },
+        {
+          "name": "origin_id",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_sync_outbox",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint"
+        },
+        {
+          "name": "origin_id",
+          "type": "uuid"
+        },
+        {
+          "name": "table_name",
+          "type": "text"
+        },
+        {
+          "name": "operation",
+          "type": "text"
+        },
+        {
+          "name": "event_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "pk",
+          "type": "jsonb"
+        },
+        {
+          "name": "row_data",
+          "type": "jsonb"
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_sync_versions",
+      "columns": [
+        {
+          "name": "table_name",
+          "type": "text"
+        },
+        {
+          "name": "pk",
+          "type": "jsonb"
+        },
+        {
+          "name": "event_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "origin_id",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_referral_transactions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "transaction_type",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_social_connections",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "account_name",
+          "type": "text"
+        },
+        {
+          "name": "external_account_id",
+          "type": "text"
+        },
+        {
+          "name": "granted_scopes",
+          "type": "ARRAY"
+        },
+        {
+          "name": "connected_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_checked_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_error",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.tm_social_tokens",
+      "columns": [
+        {
+          "name": "connection_id",
+          "type": "uuid"
+        },
+        {
+          "name": "access_token_ciphertext",
+          "type": "text"
+        },
+        {
+          "name": "refresh_token_ciphertext",
+          "type": "text"
+        },
+        {
+          "name": "encryption_version",
+          "type": "integer"
+        },
+        {
+          "name": "token_expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.tm_social_oauth_states",
+      "columns": [
+        {
+          "name": "state_hash",
+          "type": "text"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "consumed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "code_verifier",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.tm_social_vk_communities",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "connection_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "community_name",
+          "type": "text"
+        },
+        {
+          "name": "screen_name",
+          "type": "text"
+        },
+        {
+          "name": "access_token_ciphertext",
+          "type": "text"
+        },
+        {
+          "name": "granted_scopes",
+          "type": "ARRAY"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "last_checked_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_error",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_notification_log",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "channel",
+          "type": "text"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "recipient_id",
+          "type": "text"
+        },
+        {
+          "name": "message_text",
+          "type": "text"
+        },
+        {
+          "name": "provider_message_id",
+          "type": "text"
+        },
+        {
+          "name": "error_code",
+          "type": "text"
+        },
+        {
+          "name": "error_message",
+          "type": "text"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.tm_vk_callback_config",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "secret_sha256",
+          "type": "text"
+        },
+        {
+          "name": "confirmation_code",
+          "type": "text"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_appointment_client_actions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "vk_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "vk_event_id",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "handled_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_conversations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "vk_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "consent_status",
+          "type": "text"
+        },
+        {
+          "name": "imported_through_id",
+          "type": "bigint"
+        },
+        {
+          "name": "import_status",
+          "type": "text"
+        },
+        {
+          "name": "last_message_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "vk_message_id",
+          "type": "bigint"
+        },
+        {
+          "name": "from_id",
+          "type": "bigint"
+        },
+        {
+          "name": "direction",
+          "type": "text"
+        },
+        {
+          "name": "message_text",
+          "type": "text"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "attachments",
+          "type": "jsonb"
+        },
+        {
+          "name": "raw_metadata",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_training_examples",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "situation",
+          "type": "text"
+        },
+        {
+          "name": "ideal_response",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "quality",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_agent_registry",
+      "columns": [
+        {
+          "name": "agent_id",
+          "type": "integer"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "purpose",
+          "type": "text"
+        },
+        {
+          "name": "trigger_terms",
+          "type": "ARRAY"
+        },
+        {
+          "name": "priority",
+          "type": "integer"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_agent_runs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "vk_message_id",
+          "type": "bigint"
+        },
+        {
+          "name": "selected_agents",
+          "type": "ARRAY"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "error_code",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_takeover_state",
+      "columns": [
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "updated_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_takeover_tokens",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "text"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "desired_state",
+          "type": "text"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "used_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_notification_attempts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "notification_log_id",
+          "type": "uuid"
+        },
+        {
+          "name": "queue_id",
+          "type": "uuid"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "channel",
+          "type": "text"
+        },
+        {
+          "name": "recipient_id",
+          "type": "text"
+        },
+        {
+          "name": "attempt_number",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "provider_message_id",
+          "type": "text"
+        },
+        {
+          "name": "error_code",
+          "type": "text"
+        },
+        {
+          "name": "error_message",
+          "type": "text"
+        },
+        {
+          "name": "attempted_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_project_history",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "project_id",
+          "type": "uuid"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "event_date",
+          "type": "date"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "details",
+          "type": "jsonb"
+        },
+        {
+          "name": "file_path",
+          "type": "text"
+        },
+        {
+          "name": "mime_type",
+          "type": "text"
+        },
+        {
+          "name": "visible_to_client",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_inventory_session_runs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "total_cost",
+          "type": "numeric"
+        },
+        {
+          "name": "items_count",
+          "type": "integer"
+        },
+        {
+          "name": "created_by_telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_inventory_session_usage",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "run_id",
+          "type": "uuid"
+        },
+        {
+          "name": "appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "item_id",
+          "type": "uuid"
+        },
+        {
+          "name": "quantity",
+          "type": "numeric"
+        },
+        {
+          "name": "unit_cost",
+          "type": "numeric"
+        },
+        {
+          "name": "total_cost",
+          "type": "numeric"
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "unit",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_ai_leads",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "source_channel",
+          "type": "text"
+        },
+        {
+          "name": "external_thread_id",
+          "type": "text"
+        },
+        {
+          "name": "external_user_id",
+          "type": "text"
+        },
+        {
+          "name": "client_id",
+          "type": "uuid"
+        },
+        {
+          "name": "contact_name",
+          "type": "text"
+        },
+        {
+          "name": "lead_status",
+          "type": "text"
+        },
+        {
+          "name": "ai_mode",
+          "type": "text"
+        },
+        {
+          "name": "master_takeover",
+          "type": "boolean"
+        },
+        {
+          "name": "last_message",
+          "type": "text"
+        },
+        {
+          "name": "ai_draft",
+          "type": "text"
+        },
+        {
+          "name": "ai_summary",
+          "type": "text"
+        },
+        {
+          "name": "last_inbound_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_outbound_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "next_followup_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "followup_reason",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "funnel_stage",
+          "type": "text"
+        },
+        {
+          "name": "client_intent",
+          "type": "text"
+        },
+        {
+          "name": "objection_type",
+          "type": "text"
+        },
+        {
+          "name": "qualification_data",
+          "type": "jsonb"
+        },
+        {
+          "name": "last_sales_event_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "linked_appointment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "booked_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "won_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "lost_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "lost_reason",
+          "type": "text"
+        },
+        {
+          "name": "expected_value",
+          "type": "numeric"
+        },
+        {
+          "name": "actual_value",
+          "type": "numeric"
+        },
+        {
+          "name": "next_action",
+          "type": "text"
+        },
+        {
+          "name": "next_action_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "followup_count",
+          "type": "integer"
+        },
+        {
+          "name": "followup_consent",
+          "type": "boolean"
+        },
+        {
+          "name": "first_response_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "stage_changed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_ai_lead_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid"
+        },
+        {
+          "name": "source_channel",
+          "type": "text"
+        },
+        {
+          "name": "external_message_id",
+          "type": "text"
+        },
+        {
+          "name": "direction",
+          "type": "text"
+        },
+        {
+          "name": "message_text",
+          "type": "text"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_vk_membership_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "event_id",
+          "type": "text"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "vk_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "join_type",
+          "type": "text"
+        },
+        {
+          "name": "event_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "first_name",
+          "type": "text"
+        },
+        {
+          "name": "last_name",
+          "type": "text"
+        },
+        {
+          "name": "profile_url",
+          "type": "text"
+        },
+        {
+          "name": "raw_event",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_ai_test_runs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid"
+        },
+        {
+          "name": "total",
+          "type": "integer"
+        },
+        {
+          "name": "passed",
+          "type": "integer"
+        },
+        {
+          "name": "failed",
+          "type": "integer"
+        },
+        {
+          "name": "errors",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_ai_test_results",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint"
+        },
+        {
+          "name": "run_id",
+          "type": "uuid"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "draft_reply",
+          "type": "text"
+        },
+        {
+          "name": "final_reply",
+          "type": "text"
+        },
+        {
+          "name": "review_decision",
+          "type": "text"
+        },
+        {
+          "name": "review_issues",
+          "type": "jsonb"
+        },
+        {
+          "name": "passed",
+          "type": "boolean"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "review_provider",
+          "type": "text"
+        },
+        {
+          "name": "error_code",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_error_catalog",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "error_key",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "severity",
+          "type": "text"
+        },
+        {
+          "name": "sanitized_description",
+          "type": "text"
+        },
+        {
+          "name": "expected_behavior",
+          "type": "text"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "observed_count",
+          "type": "integer"
+        },
+        {
+          "name": "first_seen",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "last_seen",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "suspected_fixed_in_version",
+          "type": "integer"
+        },
+        {
+          "name": "regression_test_category",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.ramzes_vk_sales_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "community_id",
+          "type": "text"
+        },
+        {
+          "name": "peer_id",
+          "type": "bigint"
+        },
+        {
+          "name": "vk_message_id",
+          "type": "bigint"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid"
+        },
+        {
+          "name": "funnel_stage",
+          "type": "text"
+        },
+        {
+          "name": "client_intent",
+          "type": "text"
+        },
+        {
+          "name": "objection_type",
+          "type": "text"
+        },
+        {
+          "name": "handoff",
+          "type": "boolean"
+        },
+        {
+          "name": "review_status",
+          "type": "text"
+        },
+        {
+          "name": "provider",
+          "type": "text"
+        },
+        {
+          "name": "qualification_data",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "private.tm_sales_stage_history",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "lead_id",
+          "type": "uuid"
+        },
+        {
+          "name": "from_stage",
+          "type": "text"
+        },
+        {
+          "name": "to_stage",
+          "type": "text"
+        },
+        {
+          "name": "from_status",
+          "type": "text"
+        },
+        {
+          "name": "to_status",
+          "type": "text"
+        },
+        {
+          "name": "changed_by",
+          "type": "uuid"
+        },
+        {
+          "name": "change_source",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb"
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_students",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "full_name",
+          "type": "text"
+        },
+        {
+          "name": "telegram_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "invite_code",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "date_of_birth",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_student_lessons",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        },
+        {
+          "name": "lesson_date",
+          "type": "date"
+        },
+        {
+          "name": "start_time",
+          "type": "time without time zone"
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "student_confirmation_status",
+          "type": "text"
+        },
+        {
+          "name": "student_confirmed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_student_assignments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "due_date",
+          "type": "date"
+        },
+        {
+          "name": "attachment_url",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "module_key",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_student_submissions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "assignment_id",
+          "type": "uuid"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "attachment_url",
+          "type": "text"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "teacher_feedback",
+          "type": "text"
+        },
+        {
+          "name": "grade",
+          "type": "text"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_student_module_access",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        },
+        {
+          "name": "module_key",
+          "type": "text"
+        },
+        {
+          "name": "unlocked_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "unlocked_by",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "public.tm_student_certificates",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "studio_id",
+          "type": "uuid"
+        },
+        {
+          "name": "student_id",
+          "type": "uuid"
+        },
+        {
+          "name": "object_path",
+          "type": "text"
+        },
+        {
+          "name": "file_name",
+          "type": "text"
+        },
+        {
+          "name": "mime_type",
+          "type": "text"
+        },
+        {
+          "name": "file_size",
+          "type": "bigint"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "issued_at",
+          "type": "date"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    }
+  ],
+  "policies": [],
+  "triggers": []
+}
