@@ -24,6 +24,12 @@ begin
      or has_function_privilege('authenticated','public.tm_consume_student_auth_rate_limit(text,integer,integer)','execute') then
     raise exception 'client role can execute the rate-limit RPC';
   end if;
+  if has_schema_privilege('anon','private','usage')
+     or has_schema_privilege('authenticated','private','usage')
+     or has_schema_privilege('anon','private','create')
+     or has_schema_privilege('authenticated','private','create') then
+    raise exception 'client role has private schema privileges';
+  end if;
   if not (select relrowsecurity from pg_class where oid='private.tm_student_auth_rate_limits'::regclass) then
     raise exception 'RLS is not enabled';
   end if;
