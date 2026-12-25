@@ -48,12 +48,13 @@ jobs:
         run: |
           set -euo pipefail
           count=0
-          while IFS= read -r -d '' file; do
+          while IFS= read -r slug; do
+            file="supabase/functions/$slug/index.ts"
             echo "::group::deno check $file"
             deno check --no-lock "$file"
             echo "::endgroup::"
             count=$((count + 1))
-          done < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 | sort -z)
-          echo "Typechecked $count Edge Function entrypoints."
+          done < <(node -e 'const m=require("./recovery/function-manifest.json"); for (const f of m.functions) console.log(f.slug)')
+          echo "Typechecked $count recovered Edge Function entrypoints."
       - name: Run synthetic VK and Telegram tests
         run: deno task test:channels
