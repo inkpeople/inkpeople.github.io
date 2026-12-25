@@ -6,7 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
-const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -42,6 +42,13 @@ const transformForTest = (slug, source) => {
     const end = source.lastIndexOf("\n});");
     if (end < 0) throw new Error("Cannot locate VK callback handler terminator");
     return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
+  }
+  if (slug === "tattoo-task-reminders") {
+    source = source.replace(
+      "const birthdayMap = new Map((profileRows||[]).filter((x:any)=>x.date_of_birth).map((x:any)=>[Number(x.telegram_user_id),String(x.date_of_birth)]));",
+      "const birthdayMap = new Map<number,string>((profileRows||[]).filter((x:any)=>x.date_of_birth).map((x:any)=>[Number(x.telegram_user_id),String(x.date_of_birth)] as [number,string]));"
+    );
+    return source;
   }
   if (slug === "tattoo-manager-notifications") {
     source = source.replace(
