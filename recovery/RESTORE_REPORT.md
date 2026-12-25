@@ -109,12 +109,47 @@ VK-обработчик содержит анализ изображений/р�
 - Не выполнялся deploy и не выполнялось слияние с `master`.
 - Не экспортировались токены, API keys, service-role keys и значения переменных окружения.
 
-## 7. Следующий безопасный этап
+## 7. Каноническая структура проекта
 
-1. Подготовить каноническую структуру Supabase проекта из архива, не выполняя deploy.
-2. Провести Deno fmt/check и typecheck для всех восстановленных функций в CI.
-3. Восстановить reviewed baseline SQL для текущего каталога БД и сверить его с migration history — без применения к live базе.
-4. Подготовить синтетические fixtures VK/Telegram и проверить полный маршрут на моках.
-5. После отчёта отдельно согласовать исправления и только затем рассматривать PR в master.
+Ветка дополнена стандартной структурой Supabase CLI:
+- `supabase/config.toml` — локальная recovery-конфигурация, без production project ref и без секретов;
+- `supabase/functions/<slug>/index.ts` — все 22 функции из manifest;
+- четыре восстановленных `deno.json` import maps;
+- `deno.json` с локальными задачами;
+- `scripts/verify-recovery-snapshot.mjs` — проверка соответствия canonical source архивному снимку;
+- `.github/workflows/ai-system-recovery.yml` — CI только для recovery-ветки;
+- `tests/ai-channel-integration.test.ts` — синтетические сценарии VK/Telegram.
+
+Полная карта путей и версий: `recovery/canonical-project-manifest.json`.
+
+Три функции получили только тестируемую обёртку:
+- `tattoo-manager-bot` экспортирует `handleTelegramWebhook`;
+- `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`;
+- `vk-callback` экспортирует `handleVkCallback`.
+
+Выполнение `Deno.serve` теперь запускается только при непосредственном запуске entrypoint через `import.meta.main`. Логика обработчиков не переписывалась; неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
+
+Две старые функции `inkos-*`, уже присутствовавшие в базовой структуре репозитория, оставлены без изменений и не входят в 22-функционный manifest Tattoo Manager.
+
+## 8. Синтетические проверки и их границы
+
+Набор `tests/ai-channel-integration.test.ts` проверяет:
+1. Telegram webhook: секрет webhook, синтетический `/start`, клавиатура выбора ролей.
+2. Telegram AI analyzer: синтетическая история, классификация запроса на запись, извлечение сюжета/стиля/места/даты/времени; проверяется, что анализ не утверждает доступность календаря и не создаёт запись.
+3. VK Callback API: синтетический `message_new`, передача события в notifications handler, сохранение исходного payload; upstream заменён mock.
+4. VK AI entrypoint: отказ без service authorization и отказ на некорректном payload до обращения к БД.
+5. Все внешние `fetch` в тесте перехватываются; нераспознанный сетевой вызов блокирует тест.
+
+Это не полный end-to-end прогон 37 VK-ролей и не проверка CRM/уведомлений. PostgreSQL-backed оркестратор VK и side effects notifications требуют disposable local DB с отдельным синтетическим schema fixture. Live Supabase, Telegram, VK и LLM провайдеры в этих тестах не вызываются.
+
+CI workflow: `.github/workflows/ai-system-recovery.yml`. Он проверяет целостность архива и canonical source, Deno format config, типы всех 22 функций и синтетические channel tests. Workflow не имеет deploy шага и не запускает миграции.
+
+## 9. Следующий безопасный этап
+
+1. Завершить CI typecheck и синтетические VK/Telegram tests; исправлять только recovery branch.
+2. Подготовить disposable local PostgreSQL/Supabase schema fixture для VK orchestrator и notifications; никакого подключения к live базе.
+3. Добавить тесты takeover AI → master → AI, CRM history, idempotency, LLM fallback и notification queue.
+4. Восстановить reviewed baseline SQL для текущего каталога БД и сверить его с migration history — без применения к live базе.
+5. После отдельного отчёта согласовать дальнейшие исправления; merge/deploy не выполнять без отдельного разрешения.
 
 **Статус:** все 22 Edge Functions и 26 файлов исходного кода восстановлены в отдельную ветку и побайтно сверены с Supabase; текущий каталог БД, 16 SQL-функций и история миграций сохранены как read-only reference. Исторические SQL migration bodies ещё не восстановлены; полная компиляция и функциональная проверка не пройдены; внедрение не выполнялось.
