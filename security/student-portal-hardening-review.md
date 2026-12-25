@@ -16,7 +16,7 @@ Status: prepared in an isolated GitHub branch; not deployed and not applied to a
 ## Proposed code changes in this branch
 
 1. Require valid Telegram initData for self-registration and login; reject missing/invalid identity.
-2. Reduce initData age to 10 minutes.
+2. Require initData no older than 10 minutes for registration, login and invite-code linking. Preserve the existing 24-hour check for routine master/student API requests so an already-open Mini App does not suddenly stop working after ten minutes.
 3. New self-registrations bind the verified Telegram ID at insert time.
 4. Existing master-created records require a one-time invitation code to bind. Phone + birth date alone no longer grants access.
 5. Consume invitation codes atomically by matching the code and telegram_user_id IS NULL, then rotate the code.
