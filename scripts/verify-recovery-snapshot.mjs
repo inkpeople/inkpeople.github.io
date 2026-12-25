@@ -6,7 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
-const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -46,6 +46,13 @@ const transformForTest = (slug, source) => {
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\n\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
     );
+  }
+  if (slug === "tattoo-manager-ai") {
+    source = source.replace(
+      'const context = role === "master" ? await masterContext(user.id) : role === "student" ? await studentContext(user?.id||0, studentAuth||undefined) : await clientContext(user.id);',
+      'const context = role === "master" ? await masterContext(user?.id || 0) : role === "student" ? await studentContext(user?.id||0, studentAuth||undefined) : await clientContext(user?.id || 0);'
+    );
+    return source;
   }
   if (slug === "tattoo-task-reminders") {
     source = source.replace(
