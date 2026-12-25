@@ -11,7 +11,9 @@ The live source snapshot is mirrored into the standard Supabase CLI layout:
 
 Three handlers have a testability wrapper change compared with the archived source. The VK AI entrypoint additionally has two behavior-neutral TypeScript corrections discovered by Deno typechecking:
 - `tattoo-manager-bot`: exported `handleTelegramWebhook`.
-- `tattoo-manager-vk-ai`: exported `handleVkAiRequest`; two behavior-neutral TypeScript fixes were also applied after Deno identified a narrow Set type and a catch-scope variable error.
+- `tattoo-manager-vk-ai`: exported `handleVkAiRequest`; two behavior-neutral TypeScript fixes were applied after Deno found a narrow Set type and a catch-scope variable error.
+- `tattoo-manager-notifications`: moved the queued message text into the item-level scope and corrected a PostgREST-style call to the existing PostgreSQL tagged-template API.
+- `tattoo-task-reminders`: added an explicit `Map<number, string>` tuple type for the birthday lookup.
 - `vk-callback`: exported `handleVkCallback`.
 
 Their runtime behavior is unchanged: `Deno.serve` starts only when the file is run as the function entrypoint (`import.meta.main`). The original, unmodified source remains in `recovery/edge-functions/`.
