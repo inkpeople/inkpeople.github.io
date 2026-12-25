@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
         WidgetSyncWorker.schedule(this)
+        if (!SecureStore.get(this, "session_token").isNullOrBlank()) WidgetSyncWorker.refreshNow(this)
         render()
     }
 
