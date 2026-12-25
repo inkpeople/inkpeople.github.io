@@ -589,6 +589,7 @@ export async function handleVkAiRequest(req: Request) {
   if (req.method==="OPTIONS") return new Response("ok");
   if (req.method!=="POST") return json({error:"METHOD_NOT_ALLOWED"},405);
   let runContext: {studioId:string;communityId:string;peerId:number;messageId:number} | null = null;
+  let incomingMessage = "";
   try {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const auth = req.headers.get("authorization") || "";
@@ -597,6 +598,7 @@ export async function handleVkAiRequest(req: Request) {
     const studioId=short(body.studio_id,80), communityId=short(body.community_id,40);
     const peerId=Number(body.peer_id), vkUserId=Number(body.vk_user_id);
     const messageId=Number(body.message_id), message=short(body.message,4000).trim();
+    incomingMessage = message;
     const attachments=normalizeVkAttachments(body.attachments,body.message?.attachments,body.object?.message?.attachments);
     const imageAttached = attachments.some((a: any) => String(a?.type || "") === "photo" || (String(a?.type || "") === "doc" && isImageDoc(a?.doc)));
     let imageData:string[]=[];
@@ -1519,7 +1521,7 @@ export async function handleVkAiRequest(req: Request) {
     }
     // Project-wide no-repeat guard: do not ask a consultation question category that has already appeared in this project's dialogue.
     // If the client did not know an answer, acknowledge it implicitly and move to another useful topic instead of looping.
-    const askedQuestionKinds=new Set(history.filter((x:any)=>x.role==="assistant").map((x:any)=>questionKind(String(x.content||""))).filter(Boolean));
+    const askedQuestionKinds=new Set<string>(history.filter((x:any)=>x.role==="assistant").map((x:any)=>questionKind(String(x.content||""))).filter(Boolean));
     const repeatedQuestionKind=questionKind(reply);
     const normalizedQuestion=(v:string)=>String(v||"").toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim();
     const repeatedExactQuestion=Boolean(reply.includes("?") && history.some((x:any)=>x.role==="assistant" && normalizedQuestion(String(x.content||"")).includes(normalizedQuestion(reply))));
@@ -2031,7 +2033,7 @@ export async function handleVkAiRequest(req: Request) {
     if (reason.includes("AI_VISION_PROVIDER_UNAVAILABLE")) {
       const visionFallback="Сейчас изображение не получилось открыть автоматически, поэтому не буду угадывать детали. На каком участке тела хочешь эту татуировку?";
       try {
-        const visionReview=await reviewReply(visionFallback,message,[],{imageAttached:true,imageAnalysisUnavailable:true});
+        const visionReview=await reviewReply(visionFallback,incomingMessage,[],{imageAttached:true,imageAnalysisUnavailable:true});
         console.log("VK_AI_REPLY_REVIEW",JSON.stringify({studioId:runContext?.studioId,communityId:runContext?.communityId,peerId:runContext?.peerId,messageId:runContext?.messageId,decision:visionReview.decision,provider:visionReview.provider,issues:visionReview.issues}));
         if(visionReview.decision==="block") return json({reply:"",skip_reply:true,handoff:true,lead_summary:"Изображение не удалось проанализировать; ответ остановлен проверкой качества, требуется мастер.",provider:"vision_unavailable",review_status:"blocked"},200);
         return json({reply:visionReview.reply,handoff:false,lead_summary:"Изображение приложено, но не удалось открыть для визуального анализа; консультация продолжена резервным вопросом.",provider:"vision_unavailable",review_status:"checked"},200);
