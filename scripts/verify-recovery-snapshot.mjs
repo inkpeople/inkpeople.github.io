@@ -44,7 +44,7 @@ const transformForTest = (slug, source) => {
     source = source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
     return source.replace(
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
-      'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\\n\\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
+      'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\n\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
     );
   }
   if (slug === "tattoo-task-reminders") {
