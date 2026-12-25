@@ -1,0 +1,206 @@
+{
+  "snapshot_date": "2026-12-25",
+  "branch": "recovery/ai-system-source-2026-12-25",
+  "layout": "supabase/functions/<slug>/index.ts",
+  "function_count": 22,
+  "functions": [
+    {
+      "slug": "tattoo-manager-sync",
+      "version": 21,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-sync/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-sync/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-vk-ai",
+      "version": 262,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-vk-ai/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-vk-ai/index.ts",
+      "adapter_change": "Only exports handleVkAiRequest and guards Deno.serve with import.meta.main for direct synthetic tests."
+    },
+    {
+      "slug": "tattoo-manager-widget-data",
+      "version": 3,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-widget-data/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-widget-data/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tm-ai-booking-check-telegram",
+      "version": 7,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tm-ai-booking-check-telegram/index.ts",
+      "canonical_path": "supabase/functions/tm-ai-booking-check-telegram/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-notifications",
+      "version": 113,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-notifications/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-notifications/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-calendar-yandex",
+      "version": 21,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-calendar-yandex/index.ts",
+      "canonical_path": "supabase/functions/tattoo-calendar-yandex/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-student-portal",
+      "version": 14,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-student-portal/index.ts",
+      "canonical_path": "supabase/functions/tattoo-student-portal/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-bot",
+      "version": 67,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-bot/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-bot/index.ts",
+      "adapter_change": "Only exports handleTelegramWebhook and guards Deno.serve with import.meta.main for direct synthetic tests."
+    },
+    {
+      "slug": "tattoo-task-reminders",
+      "version": 38,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-task-reminders/index.ts",
+      "canonical_path": "supabase/functions/tattoo-task-reminders/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "vk-callback",
+      "version": 12,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/vk-callback/index.ts",
+      "canonical_path": "supabase/functions/vk-callback/index.ts",
+      "adapter_change": "Only exports handleVkCallback and guards Deno.serve with import.meta.main for direct synthetic tests."
+    },
+    {
+      "slug": "ai-sdk-prototype",
+      "version": 16,
+      "verify_jwt": true,
+      "archive_path": "recovery/edge-functions/ai-sdk-prototype/index.ts",
+      "canonical_path": "supabase/functions/ai-sdk-prototype/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-social-oauth",
+      "version": 23,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-social-oauth/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-social-oauth/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tm-ai-booking-check",
+      "version": 4,
+      "verify_jwt": true,
+      "archive_path": "recovery/edge-functions/tm-ai-booking-check/index.ts",
+      "canonical_path": "supabase/functions/tm-ai-booking-check/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-widget-auth",
+      "version": 2,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-widget-auth/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-widget-auth/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "vk-archive-preflight",
+      "version": 7,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/vk-archive-preflight/index.ts",
+      "canonical_path": "supabase/functions/vk-archive-preflight/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-ai",
+      "version": 48,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-ai/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-ai/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tm-ai-calendar-availability",
+      "version": 6,
+      "verify_jwt": true,
+      "archive_path": "recovery/edge-functions/tm-ai-calendar-availability/index.ts",
+      "canonical_path": "supabase/functions/tm-ai-calendar-availability/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-vk-ai-test",
+      "version": 7,
+      "verify_jwt": true,
+      "archive_path": "recovery/edge-functions/tattoo-manager-vk-ai-test/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-vk-ai-test/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "vk-lead-form-webhook",
+      "version": 7,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/vk-lead-form-webhook/index.ts",
+      "canonical_path": "supabase/functions/vk-lead-form-webhook/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-calendar-apple",
+      "version": 21,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-calendar-apple/index.ts",
+      "canonical_path": "supabase/functions/tattoo-calendar-apple/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-manager-api",
+      "version": 146,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-manager-api/index.ts",
+      "canonical_path": "supabase/functions/tattoo-manager-api/index.ts",
+      "adapter_change": null
+    },
+    {
+      "slug": "tattoo-calendar-yandex-callback",
+      "version": 21,
+      "verify_jwt": false,
+      "archive_path": "recovery/edge-functions/tattoo-calendar-yandex-callback/index.ts",
+      "canonical_path": "supabase/functions/tattoo-calendar-yandex-callback/index.ts",
+      "adapter_change": null
+    }
+  ],
+  "deno_import_maps": [
+    {
+      "slug": "ai-sdk-prototype",
+      "archive_path": "recovery/edge-functions/ai-sdk-prototype/deno.json",
+      "canonical_path": "supabase/functions/ai-sdk-prototype/deno.json"
+    },
+    {
+      "slug": "tm-ai-booking-check-telegram",
+      "archive_path": "recovery/edge-functions/tm-ai-booking-check-telegram/deno.json",
+      "canonical_path": "supabase/functions/tm-ai-booking-check-telegram/deno.json"
+    },
+    {
+      "slug": "tm-ai-booking-check",
+      "archive_path": "recovery/edge-functions/tm-ai-booking-check/deno.json",
+      "canonical_path": "supabase/functions/tm-ai-booking-check/deno.json"
+    },
+    {
+      "slug": "tm-ai-calendar-availability",
+      "archive_path": "recovery/edge-functions/tm-ai-calendar-availability/deno.json",
+      "canonical_path": "supabase/functions/tm-ai-calendar-availability/deno.json"
+    }
+  ]
+}
