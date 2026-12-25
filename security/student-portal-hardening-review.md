@@ -61,12 +61,14 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - [x] isolated PostgreSQL 16 execution of the rate-limit SQL test, including RPC behavior and ACL checks
 - [x] repository static regression tests
 - [x] complete branch diff enumerated against master
-- [ ] integration-test real Telegram initData validation and the full registration / invite-link / login flows against an isolated Supabase project with synthetic data
+- [x] integration-test Telegram-style signed initData and registration / invite-link / login flows against a disposable local Supabase stack with synthetic data (GitHub Actions run #19); this is not a real Telegram bot/account or hosted Supabase test
 - [ ] independent security review of the final diff before any production action
+- [ ] real Telegram Mini App / bot validation in a controlled test account
+- [ ] validation against a separate hosted Supabase staging project, if available without affecting production
 
 ## Rollout boundary
 
-The branch is a review candidate, not production-ready. Automated CI checks have passed, including Deno type-check, Node regression tests, Playwright Chromium UI smoke tests using Telegram WebApp mocks, and SQL/RPC/ACL tests against a disposable PostgreSQL 16 instance. These do not replace an integration test against an isolated Supabase project with real Telegram-signed initData. The SQL migration remains a draft and has not been applied to any live database. No deployment, migration, merge, or production data change is authorized by this branch preparation.
+The branch is a review candidate, not production-ready. The latest GitHub Actions run (#19) passed all four jobs: Edge/static, browser smoke, isolated SQL, and integration against a disposable local Supabase stack. The integration harness generated Telegram-style signed initData using a synthetic test bot token and exercised invalid signature, expired initData, self-registration, identity binding, invite-code linking/reuse, ambiguous phone matching, and database-backed rate limiting. This does not constitute a test with a real Telegram bot/account or a hosted Supabase project. Browser checks use Telegram WebApp mocks. The SQL migration remains a draft and has not been applied to any live database. No deployment, migration, merge, or production data change is authorized by this branch preparation.
 
 ## Test execution log — 2026-12-25
 
@@ -85,3 +87,29 @@ The branch is a review candidate, not production-ready. Automated CI checks have
 - The learner page request-header object had a missing spread operator before the Telegram initData header. That syntax error existed on the base branch and prevented the inline learner script from parsing. It is corrected on this feature branch.
 - Previously issued student sessions could have silently bound a Telegram identity during a GET request. The session path now requires a valid Telegram initData header and an exact match to the student record's already-bound Telegram ID; it no longer auto-binds from an old session.
 - The master UI now has exactly one reachable invite-reissue handler; it calls the master-only API action that rotates the code for an unlinked student.
+
+
+## Updated test execution log — GitHub Actions run #19
+
+- Latest validated branch commit: `06dc3be665f442613295d0e2fb2a33a074f5b7bc`.
+- Workflow run #19 completed successfully: https://github.com/inkpeople/inkpeople.github.io/actions/runs/51756904279.
+- All four jobs passed:
+  - `edge-and-static`: Deno type-check and Node regression tests.
+  - `browser-smoke`: Playwright + Chromium UI smoke tests with Telegram WebApp mocks.
+  - `sql-isolated`: SQL rate-limit tests against disposable PostgreSQL 16, including RPC behavior and access-control checks.
+  - `supabase-edge-integration`: disposable local Supabase stack, synthetic schema, local rate-limit SQL draft, and Edge Function integration tests.
+- Integration scenarios passed: invalid Telegram signature rejected; initData older than 600 seconds rejected; self-registration binds Telegram identity; same identity can log in; another identity cannot claim the linked student; master-created student requires a one-time invite; invite is consumed and cannot be reused; ambiguous phone match is rejected; sixth attempt is rate-limited.
+- The integration workflow uses `TELEGRAM_BOT_TOKEN=integration-test-only-not-a-real-telegram-token` generated in the ephemeral runner. It is not a production secret and is not committed as a real bot token.
+- Workflow run #19 validates the current branch commit and replaces run #14 as the latest complete CI result. Earlier failures are retained in GitHub Actions history and are not represented as current failures.
+- GitHub compare against `master`: 12 files, 716 additions, 7 deletions, 723 changed lines; branch is 48 commits ahead and 0 behind at the time of this documentation update.
+- The SQL file remains a draft. No live Supabase database, real Telegram bot/account, production student record, client, booking, finance record, or production notification was used.
+- Documentation correction: previous sections that described the isolated Supabase integration as pending are superseded by this run #19 log. Real Telegram / hosted Supabase validation and independent security review remain pending.
+
+## Documentation review — 2026-12-25
+
+- [x] report updated to include run #19 and all four successful jobs
+- [x] stale integration-pending statement corrected
+- [x] synthetic Telegram token and local-only test boundary documented
+- [x] current compare statistics recorded
+- [x] production rollout restrictions retained
+- [ ] independent security review and real-environment validation remain open
