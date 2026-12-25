@@ -163,7 +163,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
    if(vk?.community_status==="connected"&&vk?.access_token_ciphertext){
     try{const token=await decryptVkToken(String(vk.access_token_ciphertext));const p=new URLSearchParams({group_id:String(vk.community_id||""),access_token:token,v:"5.199"});const vr=await fetch("https://api.vk.com/method/groups.getById?"+p.toString());const vj=await vr.json();vkOk=!!(vr.ok&&!vj?.error&&vj?.response);if(!vkOk)vkError=vj?.error?.error_msg||"VK_CHECK_FAILED";}catch(e){vkError=String(e).slice(0,180)}
    }
-   let primarySync={available:false,pending:null,last_event:null,last_delivered:null};
+   let primarySync: {available:boolean;pending:number|null;last_event:string|null;last_delivered:string|null}={available:false,pending:null,last_event:null,last_delivered:null};
    const primaryUrl=Deno.env.get("PRIMARY_SUPABASE_URL"),primaryKey=Deno.env.get("PRIMARY_SUPABASE_SERVICE_ROLE_KEY");
    if(primaryUrl&&primaryKey){try{
     const root=(primaryUrl.endsWith("/")?primaryUrl.slice(0,-1):primaryUrl)+"/rest/v1/tm_sync_outbox";
@@ -300,7 +300,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
     const extension=match[1]==="image/png"?"png":match[1]==="image/webp"?"webp":"jpg";
     const path=studioId+"/"+crypto.randomUUID()+"."+extension;
-    await storageRequest("object/tm-master-portfolio/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{"Content-Type":match[1],"x-upsert":"false"},body:bytes});
+    await storageRequest("object/tm-master-portfolio/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{"Content-Type":match[1],"x-upsert":"false"},body:bytes as unknown as BodyInit});
     return out({ok:true,portfolio:await masterPortfolio(studioId)});
    }
    if(b.action==="delete_master_portfolio_photo"){
@@ -399,14 +399,14 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     const safe=encodeURIComponent(query);
     const found=await db("tm_studios?or=(artist_name.ilike.*"+safe+"*,studio_name.ilike.*"+safe+"*,city.ilike.*"+safe+"*)&select=id,owner_telegram_user_id,artist_name,studio_name,city&order=artist_name.asc&limit=40");
     const usernameRows=await db("tm_user_profiles?username=ilike.*"+safe+"*&select=telegram_user_id,username&limit=40");
-    const ownerIds=[...new Set((usernameRows||[]).map((x:any)=>String(x.telegram_user_id)).filter(Boolean))];
+    const ownerIds: string[]=[...new Set<string>((usernameRows||[]).map((x:any)=>String(x.telegram_user_id)).filter((x:string)=>Boolean(x)))];
     const byUsername=ownerIds.length?await db("tm_studios?owner_telegram_user_id=in.("+ownerIds.map(encodeURIComponent).join(",")+")&select=id,owner_telegram_user_id,artist_name,studio_name,city&limit=40"):[];
     const candidates=new Map<string,any>();for(const p of [...(found||[]),...(byUsername||[])])candidates.set(String(p.id),p);
     const candidateRows=[...candidates.values()].filter((p:any)=>String(p.id)!==studioId).slice(0,40);
-    const candidateIds=candidateRows.map((p:any)=>String(p.owner_telegram_user_id)).filter(Boolean);
+    const candidateIds: string[]=candidateRows.map((p:any)=>String(p.owner_telegram_user_id)).filter(Boolean);
     const profiles=candidateIds.length?await db("tm_user_profiles?telegram_user_id=in.("+[...new Set(candidateIds)].map(encodeURIComponent).join(",")+")&select=telegram_user_id,username"):[];
     const usernames=new Map((profiles||[]).map((p:any)=>[String(p.telegram_user_id),p.username||null]));
-    const map=new Map(relations.map((r:any)=>[otherId(r),r]));
+    const map=new Map<string,any>(relations.map((r:any)=>[otherId(r),r] as [string,any]));
     const masters=candidateRows.map((p:any)=>{const r=map.get(String(p.id));return {...p,username:usernames.get(String(p.owner_telegram_user_id))||null,friendship_id:r?.id||null,friendship_status:r?.status||"none",requested_by_studio_id:r?.requested_by_studio_id||null};});
     return out({ok:true,masters});
    }
@@ -598,7 +598,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
      const encoded=String(b.image_base64||"").split(",").pop()||"";if(!encoded||encoded.length>11200000)return out({error:"IMAGE_TOO_LARGE"},413);
      let bytes:Uint8Array;try{const binary=atob(encoded);if(binary.length>8388608)return out({error:"IMAGE_TOO_LARGE"},413);bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));}catch{return out({error:"INVALID_IMAGE_DATA"},400);}
      const ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";filePath=studioId+"/projects/"+id+"/history/"+crypto.randomUUID()+"."+ext;
-     await storageRequest("object/tm-client-references/"+filePath,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
+     await storageRequest("object/tm-client-references/"+filePath,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes as unknown as BodyInit});
     }
     const rows=await db("tm_project_history",{method:"POST",body:JSON.stringify([{studio_id:studioId,project_id:id,event_type:eventType,event_date:/^\d{4}-\d{2}-\d{2}$/.test(String(b.event_date||""))?String(b.event_date):new Date().toISOString().slice(0,10),title:String(b.title||"").slice(0,180),notes:String(b.notes||"").slice(0,3000),details:b.details&&typeof b.details==="object"?b.details:{},file_path:filePath,mime_type:mime,visible_to_client:b.visible_to_client!==false}])});
     const row=rows?.[0];if(!row)return out({error:"PROJECT_HISTORY_SAVE_FAILED"},500);
@@ -639,7 +639,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
     if(!encoded||encoded.length>11200000)return out({error:"IMAGE_TOO_LARGE"},413);
     let bytes:Uint8Array;try{const binary=atob(encoded);if(binary.length>8388608)return out({error:"IMAGE_TOO_LARGE"},413);bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));}catch{return out({error:"INVALID_IMAGE_DATA"},400);}
     const ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp",path=studioId+"/projects/"+id+"/"+crypto.randomUUID()+"."+ext;
-    await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
+    await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes as unknown as BodyInit});
     const images=[...(Array.isArray(found[0].images)?found[0].images:[]),path];
     const rows=await db("tm_projects?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"PATCH",body:JSON.stringify({images,updated_at:new Date().toISOString()})});
     return out({ok:true,project:rows?.[0]||null});
@@ -687,7 +687,7 @@ Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{heade
    return out({ok:true,appointment:rows[0]});
   }
   if(b.action==="client_counter_propose_booking_time"){if(req.headers.get("x-tm-role")!=="client")return out({error:"CLIENT_ROLE_REQUIRED"},403);const id=String(b.id||""),date=String(b.date||""),time=String(b.time||"").slice(0,5);if(!id||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!/^[0-9]{2}:[0-9]{2}$/.test(time))return out({error:"INVALID_RESCHEDULE_DATA"},400);const found=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&status=eq.reschedule_pending&select=*");if(!found?.length)return out({error:"PROPOSAL_NOT_FOUND"},404);const ap=found[0];let owned=Number(ap.client_telegram_user_id)===user.id;if(!owned&&ap.client_id){const linked=await db("tm_clients?id=eq."+encodeURIComponent(ap.client_id)+"&studio_id=eq."+encodeURIComponent(ap.studio_id)+"&telegram_user_id=eq."+user.id+"&select=id");owned=!!linked?.length;}if(!owned)return out({error:"APPOINTMENT_NOT_OWNED_BY_CLIENT"},403);const conflicts=await scheduleConflictsServer(ap.studio_id,date,time,Number(ap.duration_minutes)||120,id);if(conflicts.length)return out({error:"SCHEDULE_CONFLICT",conflicts},409);const rows=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&status=eq.reschedule_pending",{method:"PATCH",body:JSON.stringify({client_proposed_date:date,client_proposed_time:time,updated_at:new Date().toISOString()})});const studio=await db("tm_studios?id=eq."+encodeURIComponent(ap.studio_id)+"&select=owner_telegram_user_id");if(studio?.[0]?.owner_telegram_user_id)await notifyTelegram(studio[0].owner_telegram_user_id,"🗓 Клиент предлагает другое время\n"+ap.client_name+"\nДата: "+date+" · "+time,"master");return out({ok:true,appointment:rows?.[0]||null});}
-if(b.action==="master_respond_client_counterproposal"){const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);const id=String(b.id||""),decision=String(b.decision||"");if(!id||!["accept","decline"].includes(decision))return out({error:"INVALID_COUNTERPROPOSAL_RESPONSE"},400);const found=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+own[0].id+"&status=eq.reschedule_pending&select=*");if(!found?.length||!found[0].client_proposed_date||!found[0].client_proposed_time)return out({error:"COUNTERPROPOSAL_NOT_FOUND"},404);const ap=found[0];if(decision==="accept"){const conflicts=await scheduleConflictsServer(ap.studio_id,String(ap.client_proposed_date),String(ap.client_proposed_time).slice(0,5),Number(ap.duration_minutes)||120,id);if(conflicts.length)return out({error:"SCHEDULE_CONFLICT",conflicts},409);}const patch=decision==="accept"?{requested_date:ap.client_proposed_date,requested_time:ap.client_proposed_time,status:"confirmed",reschedule_count:Number(ap.reschedule_count||0)+1}:{status:ap.proposal_previous_status==="confirmed"?"confirmed":"pending"};patch.client_proposed_date=null;patch.client_proposed_time=null;patch.proposal_previous_status=null;patch.proposed_date=null;patch.proposed_time=null;patch.proposal_note=null;patch.updated_at=new Date().toISOString();const rows=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+own[0].id,{method:"PATCH",body:JSON.stringify(patch)});if(ap.client_telegram_user_id)await notifyTelegram(ap.client_telegram_user_id,decision==="accept"?"✅ Мастер подтвердил предложенное вами время: "+String(ap.client_proposed_date)+" · "+String(ap.client_proposed_time).slice(0,5):"Мастер не смог принять предложенное время. Свяжитесь с мастером, чтобы выбрать другое.","client");return out({ok:true,appointment:rows?.[0]||null});}
+if(b.action==="master_respond_client_counterproposal"){const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");if(!own?.length)return out({error:"MASTER_NOT_LINKED"},403);const id=String(b.id||""),decision=String(b.decision||"");if(!id||!["accept","decline"].includes(decision))return out({error:"INVALID_COUNTERPROPOSAL_RESPONSE"},400);const found=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+own[0].id+"&status=eq.reschedule_pending&select=*");if(!found?.length||!found[0].client_proposed_date||!found[0].client_proposed_time)return out({error:"COUNTERPROPOSAL_NOT_FOUND"},404);const ap=found[0];if(decision==="accept"){const conflicts=await scheduleConflictsServer(ap.studio_id,String(ap.client_proposed_date),String(ap.client_proposed_time).slice(0,5),Number(ap.duration_minutes)||120,id);if(conflicts.length)return out({error:"SCHEDULE_CONFLICT",conflicts},409);}const patch:Record<string,any>=decision==="accept"?{requested_date:ap.client_proposed_date,requested_time:ap.client_proposed_time,status:"confirmed",reschedule_count:Number(ap.reschedule_count||0)+1}:{status:ap.proposal_previous_status==="confirmed"?"confirmed":"pending"};patch.client_proposed_date=null;patch.client_proposed_time=null;patch.proposal_previous_status=null;patch.proposed_date=null;patch.proposed_time=null;patch.proposal_note=null;patch.updated_at=new Date().toISOString();const rows=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+own[0].id,{method:"PATCH",body:JSON.stringify(patch)});if(ap.client_telegram_user_id)await notifyTelegram(ap.client_telegram_user_id,decision==="accept"?"✅ Мастер подтвердил предложенное вами время: "+String(ap.client_proposed_date)+" · "+String(ap.client_proposed_time).slice(0,5):"Мастер не смог принять предложенное время. Свяжитесь с мастером, чтобы выбрать другое.","client");return out({ok:true,appointment:rows?.[0]||null});}
 if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="client")return out({error:"CLIENT_ROLE_REQUIRED"},403);const id=String(b.id||""),decision=String(b.decision||"");if(!id||!["accept","decline"].includes(decision))return out({error:"INVALID_PROPOSAL_RESPONSE"},400);const found=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&client_telegram_user_id=eq."+user.id+"&status=eq.reschedule_pending&select=*");if(!found?.length)return out({error:"PROPOSAL_NOT_FOUND"},404);const ap=found[0];if(decision==="accept"){const conflicts=await scheduleConflictsServer(ap.studio_id,String(ap.proposed_date),String(ap.proposed_time).slice(0,5),Number(ap.duration_minutes)||120,String(ap.id));if(conflicts.length)return out({error:"SCHEDULE_CONFLICT",conflicts},409);}const patch=decision==="accept"?{requested_date:ap.proposed_date,requested_time:ap.proposed_time,status:"confirmed",reschedule_count:Number(ap.reschedule_count||0)+1,proposal_previous_status:null,proposed_date:null,proposed_time:null,proposal_note:null,updated_at:new Date().toISOString()}:{status:ap.proposal_previous_status==="confirmed"?"confirmed":"pending",proposal_previous_status:null,proposed_date:null,proposed_time:null,proposal_note:null,updated_at:new Date().toISOString()};const rows=await db("tm_appointments?id=eq."+encodeURIComponent(id)+"&client_telegram_user_id=eq."+user.id,{method:"PATCH",body:JSON.stringify(patch)});const studio=await db("tm_studios?id=eq."+ap.studio_id+"&select=owner_telegram_user_id");if(studio?.[0]?.owner_telegram_user_id)await notifyTelegram(studio[0].owner_telegram_user_id,decision==="accept"?"✅ Клиент принял предложенное время: "+ap.client_name+" · "+ap.proposed_date+" в "+String(ap.proposed_time).slice(0,5):"↩️ Клиент отклонил предложенное время: "+ap.client_name);return out({ok:true,appointment:rows?.[0]||null});}
   if(["create_task","update_task","delete_task"].includes(b.action)){
    const own=await db("tm_studios?owner_telegram_user_id=eq."+user.id+"&select=id");
@@ -706,7 +706,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    if(b.action==="delete_task"){await db("tm_tasks?id=eq."+encodeURIComponent(id)+"&studio_id=eq."+studioId,{method:"DELETE"});return out({ok:true});}
    const status=String(b.status||found[0].status);
    if(!["pending","completed"].includes(status))return out({error:"INVALID_TASK_STATUS"},400);
-   const patch={status,completed_at:status==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()};
+   const patch:Record<string,any>={status,completed_at:status==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()};
    if(b.title!==undefined){const title=String(b.title).trim();if(!title||title.length>180)return out({error:"INVALID_TASK_TITLE"},400);patch.title=title;}
    if(b.description!==undefined){const description=String(b.description).trim();if(description.length>3000)return out({error:"INVALID_TASK_DESCRIPTION"},400);patch.description=description;}
    if(b.priority!==undefined){if(!["low","medium","high"].includes(b.priority))return out({error:"INVALID_TASK_PRIORITY"},400);patch.priority=b.priority;}
@@ -798,7 +798,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    let bytes:Uint8Array;try{const binary=atob(encoded);if(binary.length>8388608)return out({error:"IMAGE_TOO_LARGE"},413);bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));}catch{return out({error:"INVALID_IMAGE_DATA"},400);}
    const ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
    const path=studioId+"/"+client.id+"/"+crypto.randomUUID()+"."+ext;
-   await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
+   await storageRequest("object/tm-client-references/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes as unknown as BodyInit});
    let rows;
    try{rows=await db("tm_client_references",{method:"POST",body:JSON.stringify([{studio_id:studioId,client_id:client.id,file_path:path,mime_type:mime,comment:String(b.comment||"").slice(0,2000)}])});}
    catch(err){await storageRequest("object/tm-client-references/"+path,{method:"DELETE"}).catch(()=>{});throw err;}
@@ -889,7 +889,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
    let bytes:Uint8Array;try{const binary=atob(encoded);if(binary.length>8388608)return out({error:"IMAGE_TOO_LARGE"},413);bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));}catch{return out({error:"INVALID_IMAGE_DATA"},400);}
    const ext=mime==="image/jpeg"?"jpg":mime==="image/png"?"png":"webp";
    const path=studioId+"/"+clientId+"/"+crypto.randomUUID()+"."+ext;
-   await storageRequest("object/tm-client-gallery/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes});
+   await storageRequest("object/tm-client-gallery/"+path,{method:"POST",headers:{"Content-Type":mime,"x-upsert":"false"},body:bytes as unknown as BodyInit});
    try{const rows=await db("tm_client_gallery",{method:"POST",body:JSON.stringify([{studio_id:studioId,client_id:clientId,file_path:path,mime_type:mime,caption:String(b.caption||"").slice(0,500)}])});return out({ok:true,photo:rows[0]});}
    catch(err){await storageRequest("object/tm-client-gallery/"+path,{method:"DELETE"}).catch(()=>{});throw err;}
   }
@@ -1066,7 +1066,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const leads=await db("tm_ai_leads?studio_id=eq."+encodeURIComponent(studioId)+"&select=id,source_channel,external_thread_id,client_id,contact_name,lead_status,ai_mode,master_takeover,last_message,ai_draft,ai_summary,last_inbound_at,last_outbound_at,next_followup_at,followup_reason,funnel_stage,client_intent,objection_type,qualification_data,last_sales_event_at,linked_appointment_id,booked_at,won_at,lost_at,lost_reason,expected_value,actual_value,next_action,next_action_at,followup_count,followup_consent,first_response_at,stage_changed_at&order=last_inbound_at.desc.nullslast&limit=250");
   const overview=await db("tm_sales_funnel_overview?studio_id=eq."+encodeURIComponent(studioId)+"&select=funnel_stage,lead_status,lead_count,scheduled_followups,master_takeovers,active_30d,expected_revenue,actual_revenue");
   const ids=(leads||[]).map((x:any)=>String(x.id)).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x));
-  const clientIds=[...new Set((leads||[]).map((x:any)=>String(x.client_id||"")).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x)))];
+  const clientIds: string[]=[...new Set<string>((leads||[]).map((x:any)=>String(x.client_id||"")).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x)))];
   const clientRows=clientIds.length?await db("tm_clients?studio_id=eq."+encodeURIComponent(studioId)+"&id=in.("+clientIds.map(encodeURIComponent).join(",")+")&select=id,full_name"):[];
   const clientNames=new Map((clientRows||[]).map((x:any)=>[String(x.id),String(x.full_name||"")]));
   const enrichedLeads=(leads||[]).map((x:any)=>({...x,client_name:clientNames.get(String(x.client_id||""))||null}));
@@ -1122,7 +1122,7 @@ if(b.action==="respond_booking_proposal"){if(req.headers.get("x-tm-role")!=="cli
   const linkedClients=await db("tm_clients?telegram_user_id=eq."+user.id+"&select=id,studio_id,is_blacklisted");
   if((linkedClients||[]).some((x:any)=>x.is_blacklisted===true))return out({role:"blocked",blocked:true});
   if(linkedClients?.length){const seenAt=new Date().toISOString();for(const linked of linkedClients){await db("tm_clients?id=eq."+encodeURIComponent(String(linked.id))+"&studio_id=eq."+encodeURIComponent(String(linked.studio_id)),{method:"PATCH",body:JSON.stringify({last_seen_at:seenAt})});}}
-  const linkedClientIds=[...new Set((linkedClients||[]).map((x:any)=>String(x.id)))];
+  const linkedClientIds: string[]=[...new Set<string>((linkedClients||[]).map((x:any)=>String(x.id)))];
   const directAppointments=await db("tm_appointments?client_telegram_user_id=eq."+user.id+"&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required,duration_minutes&order=created_at.desc");
   const linkedAppointments=linkedClientIds.length?await db("tm_appointments?client_id=in.("+linkedClientIds.map((x:string)=>encodeURIComponent(x)).join(",")+")&select=id,client_id,studio_id,client_name,project_type,body_placement,idea,requested_date,requested_time,status,reschedule_count,proposed_date,proposed_time,proposal_note,created_at,client_confirmation_required,deposit_rebooking_required,duration_minutes&order=created_at.desc"):[];
   const appointmentsById=new Map<string,any>();for(const x of [...(directAppointments||[]),...(linkedAppointments||[])])appointmentsById.set(String(x.id),x);
