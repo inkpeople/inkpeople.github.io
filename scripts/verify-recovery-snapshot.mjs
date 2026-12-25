@@ -6,7 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
-const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai", "tattoo-manager-vk-ai-test", "vk-lead-form-webhook"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai", "tattoo-manager-vk-ai-test", "vk-lead-form-webhook", "tattoo-manager-api"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -50,6 +50,21 @@ const transformForTest = (slug, source) => {
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\n\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
     );
+  }
+  if (slug === "tattoo-manager-api") {
+    const patches = [
+      ["let primarySync={available:false,pending:null,last_event:null,last_delivered:null};","let primarySync: {available:boolean;pending:number|null;last_event:string|null;last_delivered:string|null}={available:false,pending:null,last_event:null,last_delivered:null};"],
+      ["const ownerIds=[...new Set((usernameRows||[]).map((x:any)=>String(x.telegram_user_id)).filter(Boolean))];","const ownerIds: string[]=[...new Set<string>((usernameRows||[]).map((x:any)=>String(x.telegram_user_id)).filter((x:string)=>Boolean(x)))];"],
+      ["const candidateIds=candidateRows.map((p:any)=>String(p.owner_telegram_user_id)).filter(Boolean);","const candidateIds: string[]=candidateRows.map((p:any)=>String(p.owner_telegram_user_id)).filter(Boolean);"],
+      ["const map=new Map(relations.map((r:any)=>[otherId(r),r]));","const map=new Map<string,any>(relations.map((r:any)=>[otherId(r),r] as [string,any]));"],
+      ["const patch=decision===\"accept\"?{requested_date:ap.client_proposed_date,requested_time:ap.client_proposed_time,status:\"confirmed\",reschedule_count:Number(ap.reschedule_count||0)+1}:{status:ap.proposal_previous_status===\"confirmed\"?\"confirmed\":\"pending\"};","const patch:Record<string,any>=decision===\"accept\"?{requested_date:ap.client_proposed_date,requested_time:ap.client_proposed_time,status:\"confirmed\",reschedule_count:Number(ap.reschedule_count||0)+1}:{status:ap.proposal_previous_status===\"confirmed\"?\"confirmed\":\"pending\"};"],
+      ["const patch={status,completed_at:status===\"completed\"?new Date().toISOString():null,updated_at:new Date().toISOString()};","const patch:Record<string,any>={status,completed_at:status===\"completed\"?new Date().toISOString():null,updated_at:new Date().toISOString()};"],
+      ["const clientIds=[...new Set((leads||[]).map((x:any)=>String(x.client_id||\"\")).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x)))];","const clientIds: string[]=[...new Set<string>((leads||[]).map((x:any)=>String(x.client_id||\"\")).filter((x:string)=>/^[0-9a-f-]{36}$/i.test(x)))];"],
+      ["const linkedClientIds=[...new Set((linkedClients||[]).map((x:any)=>String(x.id)))];","const linkedClientIds: string[]=[...new Set<string>((linkedClients||[]).map((x:any)=>String(x.id)))];"]
+    ];
+    for (const [before, after] of patches) source = source.replace(before, after);
+    source = source.replaceAll("body:bytes});", "body:bytes as unknown as BodyInit});");
+    return source;
   }
   if (slug === "vk-lead-form-webhook") {
     source = source.replace(
