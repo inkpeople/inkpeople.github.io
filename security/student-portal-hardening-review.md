@@ -20,7 +20,7 @@ Status: prepared in an isolated GitHub branch; not deployed and not applied to a
 3. New self-registrations bind the verified Telegram ID at insert time.
 4. Existing master-created records require a one-time invitation code to bind. Phone + birth date alone no longer grants access.
 5. Consume invitation codes atomically by matching the code and telegram_user_id IS NULL, then rotate the code.
-6. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
+6. Reject Telegram IDs already bound to another student, including across studios. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
 7. Add a master-only copy one-time link code control to the student detail view.
 
 ## Database draft
