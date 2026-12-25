@@ -56,24 +56,28 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - [x] private schema, rate-limit table, and RPC are not directly accessible to anon/authenticated roles
 - [x] no pending status or status CHECK migration added
 - [x] no production DB changes, function deployment, merge, or notification sent
-- [ ] Deno typecheck / lint in a configured local Supabase project
-- [ ] browser/UI test inside Telegram Mini App (Playwright smoke test is prepared but not executed)
-- [ ] integration-test new registration, existing student invite-link, already-linked login, wrong/used invite, and Telegram expiry with isolated synthetic data
-- [ ] review rate-limit SQL with a local disposable database and verify grants (SQL test script is prepared but not executed)
-- [ ] review complete diff before any production action
+- [x] Deno typecheck for the Edge Function in GitHub Actions
+- [x] Playwright Chromium browser smoke test with Telegram-present and Telegram-absent mocks
+- [x] isolated PostgreSQL 16 execution of the rate-limit SQL test, including RPC behavior and ACL checks
+- [x] repository static regression tests
+- [x] complete branch diff enumerated against master
+- [ ] integration-test real Telegram initData validation and the full registration / invite-link / login flows against an isolated Supabase project with synthetic data
+- [ ] independent security review of the final diff before any production action
 
 ## Rollout boundary
 
-The branch is a review candidate, not production-ready. Deno checks, browser tests inside Telegram, isolated synthetic-data integration tests, and local SQL/grant verification remain outstanding. No deployment, migration, merge, or production data change is authorized by this branch preparation.
+The branch is a review candidate, not production-ready. Automated CI checks have passed, including Deno type-check, Node regression tests, Playwright Chromium UI smoke tests using Telegram WebApp mocks, and SQL/RPC/ACL tests against a disposable PostgreSQL 16 instance. These do not replace an integration test against an isolated Supabase project with real Telegram-signed initData. The SQL migration remains a draft and has not been applied to any live database. No deployment, migration, merge, or production data change is authorized by this branch preparation.
 
 ## Test execution log — 2026-12-25
 
 - Passed 14/14 direct static assertions against the current branch sources.
 - Passed 7/7 repository static regression tests in an isolated JavaScript harness using the fetched branch files.
 - Passed JavaScript syntax parsing for all 5 inline script blocks in the learner and master pages after fixing a pre-existing malformed spread in the learner request headers. The same malformed header expression was present on `master`; the fix exists only in this branch.
-- Added a Playwright smoke test for Telegram-present / Telegram-absent UI behavior and a PostgreSQL test for the rate-limit RPC and ACLs. Their scripts parse, but neither runtime test has been executed.
-- GitHub Actions was triggered twice, but both runs ended with `startup_failure` and zero jobs. No runner logs or job results were available; this is not a test pass.
-- The available execution container has Node and Chromium but no Deno, PostgreSQL client/server, Docker, Playwright, or Puppeteer. Network access is unavailable, so those runtimes could not be installed locally.
+- GitHub Actions run #14 passed in full: https://github.com/inkpeople/inkpeople.github.io/actions/runs/51755310252 (commit `6460fb064995115395a8398436a9c1b80bb850bc`).
+- `edge-and-static`: passed `deno check --no-lock` and `node --test tests/student-portal-hardening.test.mjs`.
+- `browser-smoke`: installed Playwright + Chromium and passed `node tests/student-portal-ui.smoke.mjs`; Telegram WebApp methods were mocked, so this is not a test inside the real Telegram client.
+- `sql-isolated`: passed `tests/student-portal-rate-limit.sql` against a disposable PostgreSQL 16 test database, including the rate-limit RPC and privilege checks.
+- Earlier workflow attempts #11–#13 failed; run #14 is the latest run and passed all 3 jobs.
 - No live Supabase project, production database, real student record, notification, or Telegram bot was used by these checks.
 
 ## Newly found and corrected during test preparation
