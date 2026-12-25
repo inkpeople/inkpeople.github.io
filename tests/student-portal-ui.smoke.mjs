@@ -46,7 +46,7 @@ try {
 
   const tgPage = await browser.newPage();
   await tgPage.addInitScript(() => {
-    Object.defineProperty(window, "Telegram", { configurable: true, value: { WebApp: { initData: "test-init-data" } } });
+    Object.defineProperty(window, "Telegram", { configurable: true, value: { WebApp: { initData: "test-init-data", ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {} } } });
   });
   let sentInitData = null;
   await tgPage.route(apiPattern, async route => {
