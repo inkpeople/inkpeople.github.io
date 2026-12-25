@@ -29,3 +29,11 @@ Use Ponytail FULL for engineering work in this repository.
 - Run the narrowest relevant tests, type checks, and builds available. State exactly what ran and what did not.
 - Never claim a test, deployment, or live check passed unless it actually ran.
 - Finish with a concise summary, verification status, unverified areas, and remaining risks.
+
+## Agent Reach skill
+- The repository-local Agent Reach skill is installed at `.agents/skills/agent-reach/SKILL.md` (upstream v1.6.3).
+- When a task requires reading/searching public or platform-specific content from supported social, video, community, or developer platforms, consult this skill and its references before choosing a retrieval route.
+- Prefer already available native tools for public information; use Agent Reach only to fill gaps or when the task specifically requires its platform capabilities.
+- Agent Reach is read-only: never post, comment, like, message, or perform other write actions through it.
+- Do not claim the Agent Reach CLI/MCP is installed or configured on a machine merely because these skill files exist in the repository. Local runtime installation is a separate step requiring a supported terminal environment and user authorization.
+
