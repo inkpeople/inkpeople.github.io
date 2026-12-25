@@ -122,18 +122,24 @@ VK-обработчик содержит анализ изображений/р�
 
 Полная карта путей и версий: `recovery/canonical-project-manifest.json`.
 
-Три функции получили тестируемую обёртку. По результатам Deno typecheck внесены **10 локальных исправлений типов/контрактов** в семь функций:
-- `tattoo-manager-vk-ai`: явный тип `Set<string>` и сохранение входящего текста для vision fallback в `catch`;
-- `tattoo-manager-notifications`: переменная текста очереди вынесена в область видимости fallback; ошибочный REST-style вызов заменён на корректный PostgreSQL tagged-template insert;
-- `tattoo-task-reminders`: тип birthday lookup уточнён до `Map<number, string>`;
+Три функции получили тестируемую обёртку:
+- `tattoo-manager-bot` экспортирует `handleTelegramWebhook`;
+- `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`;
+- `vk-callback` экспортирует `handleVkCallback`.
+
+В ходе Deno typecheck обнаружены и исправлены ошибки типов/контрактов в восьми функциях:
+- `tattoo-manager-vk-ai`: тип `Set<string>` и сохранение входящего текста для vision fallback в `catch`;
+- `tattoo-manager-notifications`: область видимости текста очереди и некорректный REST-style вызов вместо PostgreSQL tagged-template insert;
+- `tattoo-task-reminders`: явный тип `Map<number, string>`;
 - `tattoo-manager-ai`: nullable-safe Telegram user ID при загрузке master/client context;
-- `tattoo-manager-vk-ai-test`: явная ошибка при отсутствии `DATABASE_URL` и типизированный массив провайдеров;
-- `vk-lead-form-webhook`: входные metadata нормализуются в JSON перед `sql.json`;
-- `vk-callback`: добавлено объявление типа `EdgeRuntime.waitUntil`.
+- `tattoo-manager-vk-ai-test`: guard отсутствующего `DATABASE_URL` и типизированный массив провайдеров;
+- `vk-lead-form-webhook`: JSON-нормализация metadata перед `sql.json`;
+- `vk-callback`: тип Supabase `EdgeRuntime.waitUntil`;
+- `tattoo-manager-api`: уточнены типы счётчика синхронизации, списков ID и map, patch-объектов и binary `BodyInit`.
 
 Дополнительно `vk-callback` больше не содержит жёстко прописанный production URL: адреса notifications/lead-form берутся из `SUPABASE_URL` или явных URL overrides; локальный fallback — localhost. Это сохраняет production-маршрут при наличии production env и не направляет локальный тестовый запуск в production.
 
-Выполнение `Deno.serve` теперь запускается только при непосредственном запуске entrypoint через `import.meta.main`. Неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
+Выполнение `Deno.serve` у трёх тестируемых обработчиков запускается только при непосредственном запуске entrypoint через `import.meta.main`. Неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
 
 Две старые функции `inkos-*`, уже присутствовавшие в базовой структуре репозитория, оставлены без изменений и не входят в 22-функционный manifest Tattoo Manager.
 
@@ -150,7 +156,28 @@ VK-обработчик содержит анализ изображений/р�
 
 CI workflow: `.github/workflows/ai-system-recovery.yml`. Он проверяет целостность архива и canonical source, Deno format config, типы всех 22 функций и синтетические channel tests. Workflow не имеет deploy шага и не запускает миграции.
 
-## 9. Следующий безопасный этап
+## 9. Результат Deno CI
+
+<badge color="success">CI №30 — успешно</badge>
+
+- Workflow run: [51764073364](https://github.com/inkpeople/inkpeople.github.io/actions/runs/51764073364)
+- Commit: `0d9d303759a2e4e13d43568fdb2c974b0de03ddf`
+- Recovered source integrity: success.
+- Deno format check: success.
+- Deno typecheck: **22/22 Edge Function entrypoints passed**.
+- Synthetic VK/Telegram tests: success.
+- В workflow два job; deploy, migration, production credentials и live integration отсутствуют.
+
+Синтетический тест прошёл:
+1. Telegram webhook `/start` и выдача меню выбора роли.
+2. Telegram AI analyzer: intent, сюжет, стиль, место, дата/время; подтверждено, что анализ не заявляет проверку календаря и не создаёт запись.
+3. VK Callback `message_new`: передача в mocked notifications endpoint с сохранением event payload.
+4. VK AI: отказ без service auth и отказ на невалидном payload до DB.
+5. Все внешние `fetch` заменены mock; неразрешённый вызов блокирует тест.
+
+Ограничение осталось прежним: это не end-to-end проверка PostgreSQL-backed VK orchestrator, всех 37 ролей, CRM-записей и реальной доставки уведомлений. Для них нужен отдельный disposable local DB fixture. Реальные VK, Telegram, LLM и Supabase не вызывались.
+
+## 10. Следующий безопасный этап
 
 1. Завершить CI typecheck и синтетические VK/Telegram tests; исправлять только recovery branch.
 2. Подготовить disposable local PostgreSQL/Supabase schema fixture для VK orchestrator и notifications; никакого подключения к live базе.
