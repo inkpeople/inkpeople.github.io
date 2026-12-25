@@ -585,7 +585,7 @@ async function reviewReply(draftReply:string, clientMessage:string, history:any[
   throw new Error("REPLY_REVIEW_UNKNOWN_DECISION");
 }
 
-export async function handleVkAiRequest(req: Request) {
+Deno.serve(async (req: Request) => {
   if (req.method==="OPTIONS") return new Response("ok");
   if (req.method!=="POST") return json({error:"METHOD_NOT_ALLOWED"},405);
   let runContext: {studioId:string;communityId:string;peerId:number;messageId:number} | null = null;
@@ -2042,6 +2042,4 @@ export async function handleVkAiRequest(req: Request) {
     }
     return json({error:"VK_AI_UNAVAILABLE",message:"ИИ временно недоступен"},503);
   }
-}
-
-if (import.meta.main) Deno.serve(handleVkAiRequest);
+});
