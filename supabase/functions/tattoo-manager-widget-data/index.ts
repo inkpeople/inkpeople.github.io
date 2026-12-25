@@ -64,6 +64,10 @@ Deno.serve(async (req) => {
     if (!botToken || !base || !key) return json({ error: "WIDGET_DATA_NOT_CONFIGURED" }, 503);
     const identity = await verifyToken(match[1], botToken);
     if (!/^[0-9a-f-]{36}$/i.test(identity.studioId)) return json({ error: "INVALID_STUDIO" }, 401);
+    const input = await req.json().catch(() => ({}));
+    const requestedZone = typeof input?.timezone === "string" ? input.timezone.slice(0, 80) : "UTC";
+    let timeZone = "UTC";
+    try { new Intl.DateTimeFormat("en-US", { timeZone: requestedZone }); timeZone = requestedZone; } catch { /* use UTC for invalid client zone */ }
 
     // Re-check ownership on every request so a stale widget token cannot outlive a studio reassignment.
     const owner = await rows(base, key, "tm_studios",
@@ -72,9 +76,13 @@ Deno.serve(async (req) => {
     if (owner.length !== 1) return json({ error: "MASTER_ACCESS_REVOKED" }, 403);
 
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(now).reduce((acc: Record<string, string>, part) => { if (part.type !== "literal") acc[part.type] = part.value; return acc; }, {});
+    const today = dateParts.year + "-" + dateParts.month + "-" + dateParts.day;
     const monthStart = today.slice(0, 7) + "-01";
-    const nextWeek = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+    const [year, month, day] = today.split("-").map(Number);
+    const nextDate = new Date(Date.UTC(year, month - 1, day + 7));
+    const nextWeek = nextDate.toISOString().slice(0, 10);
     const studio = "studio_id=eq." + encodeURIComponent(identity.studioId);
     const [appointments, incomeToday, incomeMonth] = await Promise.all([
       rows(base, key, "tm_appointments", studio +
