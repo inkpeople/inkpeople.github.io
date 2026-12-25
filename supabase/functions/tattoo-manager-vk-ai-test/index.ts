@@ -2,11 +2,11 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "npm:postgres@3.4.5";
 const reply=(x:any,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 let sql:any;
-function db(){if(!sql){sql=postgres(Deno.env.get("DATABASE_URL"),{ssl:"require",max:4});}return sql;}
+function db(){if(!sql){const url=Deno.env.get("DATABASE_URL");if(!url)throw new Error("DATABASE_URL_MISSING");sql=postgres(url,{ssl:"require",max:4});}return sql;}
 function sub(req:Request){const t=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");const p=t.split(".")[1];if(!p)throw Error("JWT_REQUIRED");const x=JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/")));return String(x.sub||"");}
 function cut(x:any,n=2000){return String(x||"").slice(0,n);}
 async function call(messages:any[]){
- const cfg=[["openai",Deno.env.get("OPENAI_API_KEY"),"https://api.openai.com/v1/chat/completions","gpt-4.1-mini"],["groq",Deno.env.get("GROQ_API_KEY"),"https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b"]];
+ const cfg: [string,string|undefined,string,string][]=[["openai",Deno.env.get("OPENAI_API_KEY"),"https://api.openai.com/v1/chat/completions","gpt-4.1-mini"],["groq",Deno.env.get("GROQ_API_KEY"),"https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b"]];
  for(const p of cfg){if(!p[1])continue;try{const r=await fetch(p[2],{method:"POST",headers:{"Authorization":"Bearer "+p[1],"Content-Type":"application/json"},body:JSON.stringify({model:p[3],messages,temperature:0.1,max_tokens:700,response_format:{type:"json_object"}})});if(!r.ok)continue;const j=await r.json();const c=j.choices[0].message.content;if(c)return {content:c,provider:p[0]};}catch{}}
  const token=Deno.env.get("CLOUDFLARE_API_TOKEN");const account=Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
  if(token&&account){const r=await fetch("https://api.cloudflare.com/client/v4/accounts/"+account+"/ai/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({model:"@cf/meta/llama-3.3-70b-instruct-fp8-fast",messages,temperature:0.1,max_tokens:700,response_format:{type:"json_object"}})});if(r.ok){const j=await r.json();return {content:j.choices[0].message.content,provider:"cloudflare"};}}
