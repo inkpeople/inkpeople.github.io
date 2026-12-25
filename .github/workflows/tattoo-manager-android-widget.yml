@@ -45,3 +45,9 @@ jobs:
           deno check supabase/functions/tattoo-manager-widget-data/index.ts
       - name: Build Android widget
         run: gradle -p tattoo-manager-android-widget :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: tattoo-manager-widget-debug-apk
+          path: tattoo-manager-android-widget/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
