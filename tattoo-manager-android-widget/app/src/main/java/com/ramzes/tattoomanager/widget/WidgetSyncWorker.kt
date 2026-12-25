@@ -15,6 +15,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+import java.time.ZoneId
+import org.json.JSONObject
 
 class WidgetSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -23,7 +25,7 @@ class WidgetSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
             val request = Request.Builder()
                 .url(DATA_ENDPOINT)
                 .header("Authorization", "Bearer $token")
-                .post("{}".toRequestBody("application/json".toMediaType()))
+                .post(JSONObject().put("timezone", ZoneId.systemDefault().id).toString().toRequestBody("application/json".toMediaType()))
                 .build()
             val response = OkHttpClient().newCall(request).execute()
             response.use {
