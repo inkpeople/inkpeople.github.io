@@ -1,5 +1,6 @@
 -- DRAFT ONLY: reviewed branch artifact. Do not apply to production before approval.
 create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
 
 create table if not exists private.tm_student_auth_rate_limits (
   key_hash text primary key,
