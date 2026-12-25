@@ -41,7 +41,11 @@ const transformForTest = (slug, source) => {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleVkCallback(req: Request) {");
     const end = source.lastIndexOf("\n});");
     if (end < 0) throw new Error("Cannot locate VK callback handler terminator");
-    return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
+    source = source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
+    return source.replace(
+      'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
+      'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\\n\\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
+    );
   }
   if (slug === "tattoo-task-reminders") {
     source = source.replace(
