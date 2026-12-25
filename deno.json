@@ -1,0 +1,6 @@
+{
+  "tasks": {
+    "test:channels": "deno test --allow-env --allow-net tests/ai-channel-integration.test.ts",
+    "fmt:tests": "deno fmt --check deno.json tests/ai-channel-integration.test.ts"
+  }
+}
