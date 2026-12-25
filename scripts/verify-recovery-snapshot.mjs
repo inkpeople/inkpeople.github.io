@@ -1,0 +1,69 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+const root = process.cwd();
+const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
+const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
+const transformForTest = (slug, source) => {
+  if (slug === "tattoo-manager-bot") {
+    source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
+    const end = source.lastIndexOf("\n});");
+    if (end < 0) throw new Error("Cannot locate Telegram handler terminator");
+    return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleTelegramWebhook);\n";
+  }
+  if (slug === "tattoo-manager-vk-ai") {
+    source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleVkAiRequest(req: Request) {");
+    const end = source.lastIndexOf("\n});");
+    if (end < 0) throw new Error("Cannot locate VK AI handler terminator");
+    return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkAiRequest);\n";
+  }
+  if (slug === "vk-callback") {
+    source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleVkCallback(req: Request) {");
+    const end = source.lastIndexOf("\n});");
+    if (end < 0) throw new Error("Cannot locate VK callback handler terminator");
+    return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkCallback);\n";
+  }
+  return source;
+};
+
+const failures = [];
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+for (const fn of manifest.functions) {
+  const archivedPath = join(root, fn.path);
+  const canonicalPath = join(root, "supabase", "functions", fn.slug, "index.ts");
+  if (!existsSync(archivedPath) || !existsSync(canonicalPath)) {
+    failures.push(fn.slug + ": missing archive or canonical source");
+    continue;
+  }
+  const archived = await readFile(archivedPath, "utf8");
+  const canonical = await readFile(canonicalPath, "utf8");
+  const expected = transformForTest(fn.slug, archived);
+  if (canonical !== expected) {
+    failures.push(fn.slug + ": canonical source differs from recovered archive");
+    continue;
+  }
+  const secretPattern = /(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{15,}|AKIA[0-9A-Z]{16})/;
+  if (secretPattern.test(canonical)) failures.push(fn.slug + ": possible hard-coded credential pattern");
+  console.log("OK", fn.slug, canonical.length, sha(canonical).slice(0, 12), wrapped.has(fn.slug) ? "testable-handler-export" : "byte-identical");
+}
+
+for (const slug of ["ai-sdk-prototype", "tm-ai-booking-check-telegram", "tm-ai-booking-check", "tm-ai-calendar-availability"]) {
+  const archive = await readFile(join(root, "recovery", "edge-functions", slug, "deno.json"), "utf8");
+  const canonical = await readFile(join(root, "supabase", "functions", slug, "deno.json"), "utf8");
+  if (archive !== canonical) failures.push(slug + ": Deno import map differs from archive");
+}
+
+const config = await readFile(join(root, "supabase/config.toml"), "utf8");
+for (const fn of manifest.functions) {
+  const section = new RegExp("\\[functions\\." + fn.slug.replace(/[.*+?^${}()|[\\]\\]/g, "\\\\$&") + "\\][\\s\\S]*?verify_jwt\\s*=\\s*(true|false)");
+  const match = config.match(section);
+  if (!match || match[1] !== String(fn.verify_jwt)) failures.push(fn.slug + ": config.toml verify_jwt mismatch");
+}
+if (failures.length) {
+  console.error("Recovery integrity validation failed:\\n" + failures.join("\\n"));
+  process.exitCode = 1;
+} else {
+  console.log("Recovery integrity validation passed for", manifest.functions.length, "Edge Functions and 4 Deno import maps.");
+}
