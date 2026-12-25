@@ -122,10 +122,12 @@ VK-обработчик содержит анализ изображений/р�
 
 Полная карта путей и версий: `recovery/canonical-project-manifest.json`.
 
-Три функции получили тестируемую обёртку. В VK AI дополнительно внесены две поведенчески нейтральные TypeScript-коррекции, найденные Deno typecheck:
+Три функции получили тестируемую обёртку. По результатам Deno typecheck также внесены четыре поведенчески нейтральные TypeScript/runtime-contract коррекции в трёх функциях:
 - `tattoo-manager-bot` экспортирует `handleTelegramWebhook`;
-- `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`;
-- `vk-callback` экспортирует `handleVkCallback`.
+- `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`, получает явный тип `Set<string>` и сохраняет текст входящего сообщения для безопасного vision fallback в `catch`;
+- `vk-callback` экспортирует `handleVkCallback`;
+- `tattoo-manager-notifications`: текст очереди вынесен в область видимости fallback `catch`, а ошибочный REST-style вызов заменён на PostgreSQL tagged-template insert;
+- `tattoo-task-reminders`: тип birthday lookup уточнён до `Map<number, string>`.
 
 Выполнение `Deno.serve` теперь запускается только при непосредственном запуске entrypoint через `import.meta.main`. Логика обработчиков не переписывалась; неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
 
