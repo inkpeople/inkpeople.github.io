@@ -6,7 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
-const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai", "tattoo-manager-vk-ai-test"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -46,6 +46,17 @@ const transformForTest = (slug, source) => {
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\n\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
     );
+  }
+  if (slug === "tattoo-manager-vk-ai-test") {
+    source = source.replace(
+      'function db(){if(!sql){sql=postgres(Deno.env.get("DATABASE_URL"),{ssl:"require",max:4});}return sql;}',
+      'function db(){if(!sql){const url=Deno.env.get("DATABASE_URL");if(!url)throw new Error("DATABASE_URL_MISSING");sql=postgres(url,{ssl:"require",max:4});}return sql;}'
+    );
+    source = source.replace(
+      ' const cfg=[["openai",Deno.env.get("OPENAI_API_KEY"),"https://api.openai.com/v1/chat/completions","gpt-4.1-mini"],["groq",Deno.env.get("GROQ_API_KEY"),"https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b"]];',
+      ' const cfg: [string,string|undefined,string,string][]=[["openai",Deno.env.get("OPENAI_API_KEY"),"https://api.openai.com/v1/chat/completions","gpt-4.1-mini"],["groq",Deno.env.get("GROQ_API_KEY"),"https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b"]];'
+    );
+    return source;
   }
   if (slug === "tattoo-manager-ai") {
     source = source.replace(
