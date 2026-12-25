@@ -59,3 +59,5 @@ test("no pending status or production database endpoint is introduced", () => {
 });
 
 // CI trigger: isolated security tests only; no production services or data.
+
+// Re-run isolated CI after repository Actions permissions were restricted to read-only.
