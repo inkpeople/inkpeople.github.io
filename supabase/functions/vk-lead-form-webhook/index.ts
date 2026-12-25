@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
   const formName = clean(obj.form_name || obj.title, 200);
   const externalUserId = clean(obj.lead_form_user_id || obj.user_id, 100);
   const submittedAt = clean(obj.created_at, 100);
-  const adData = {
+  const adData = JSON.parse(JSON.stringify({
     source: "vk_lead_form",
     lead_id: leadId,
     form_id: formId,
@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     phone,
     answers,
     raw_object: obj,
-  };
+  }));
   const lines = [
     "Новая заявка из VK Рекламы",
     "Форма: " + (formName || formId || "не указана"),
