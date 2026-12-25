@@ -1,45 +1,50 @@
 # Student portal hardening — review package
 
-Status: prepared in an isolated GitHub branch; not deployed and not applied to any database.
+Status: prepared in isolated GitHub branch; not deployed and not applied to any database.
 
 ## Findings confirmed against deployed Edge Function v14 and repository master
 
-- tattoo-student-portal has verify_jwt=false; Telegram Mini App authentication is therefore the application's responsibility.
+- `tattoo-student-portal` has `verify_jwt=false`; Telegram Mini App authentication is therefore verified inside the function.
 - The deployed register and login actions previously allowed missing Telegram initData. Existing student records could be linked by phone + date of birth alone.
-- Login had no rate limit. Registration used an in-memory isolate-local Map, which is not durable or shared between Edge Function isolates.
+- Login had no durable rate limit. Registration used an isolate-local in-memory Map.
 - Telegram initData was accepted for 24 hours.
 - Student session tokens last 30 days and are HMAC signed. This branch retains that lifetime; database status is checked on each session request.
-- tm_students.status permits only active, paused, and completed. No pending state is introduced.
-- Master cabinet UI is tattoo-manager-v2/index.html. It creates students with name, phone, date of birth and notes, but did not expose a student invitation code.
-- No separate learner-facing registration/login/cabinet UI was found in the repository. client.html is the client cabinet, not the student cabinet.
+- `tm_students.status` permits only `active`, `paused`, and `completed`. No `pending` state is introduced.
+- The learner-facing UI was found at `tattoo-manager-v2/student.html`; `client.html` is a separate client cabinet.
+- The master cabinet is `tattoo-manager-v2/index.html`. It creates student records and now exposes the one-time invite code immediately after creation.
 
-## Proposed code changes in this branch
+## Prepared code changes in this branch
 
 1. Require valid Telegram initData for self-registration and login; reject missing/invalid identity.
-2. Require initData no older than 10 minutes for registration, login and invite-code linking. Preserve the existing 24-hour check for routine master/student API requests so an already-open Mini App does not suddenly stop working after ten minutes.
+2. Require initData no older than 10 minutes for registration, login and invite-code linking. Preserve the existing 24-hour check for routine master/student API requests.
 3. New self-registrations bind the verified Telegram ID at insert time.
 4. Existing master-created records require a one-time invitation code to bind. Phone + birth date alone no longer grants access.
-5. Consume invitation codes atomically by matching the code and telegram_user_id IS NULL, then rotate the code.
-6. Reject Telegram IDs already bound to another student, including across studios. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
-7. Add a master-only copy one-time link code control to the student detail view.
+5. Consume invitation codes by matching the code and `telegram_user_id IS NULL`, then rotate the code.
+6. Reject Telegram IDs already bound to another student. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
+7. Update `student.html`: add optional invite-code fields to registration and login, send the code to the corresponding API action, block first-time auth outside Telegram, and show understandable errors for missing/invalid/used codes and expired Telegram auth.
+8. Update the master cabinet's student-creation action: copy the returned one-time invite code to clipboard, with a manual-copy fallback.
 
 ## Database draft
 
-supabase/drafts/student-auth-rate-limit.sql is a draft only. It creates a private rate-limit table and a SECURITY DEFINER RPC with fixed search_path; client roles receive no table or function privileges, and EXECUTE is granted only to service_role. This SQL has not been run.
+`supabase/drafts/student-auth-rate-limit.sql` is a draft only. It creates a private rate-limit table and a SECURITY DEFINER RPC with fixed search_path; client roles receive no table or function privileges, and EXECUTE is granted only to `service_role`. This SQL has not been run.
 
-## Interface contract still required
+## Interface compatibility
 
-The learner-facing UI is not present in this repository. Before deployment, it must be located or added and updated to:
-- include Telegram WebApp initData on every register/login request;
-- collect an invitation code when a master-created student record already exists but is not linked;
-- show a clear code-required / code-invalid-or-already-used state;
-- store the returned session token securely for the current app flow and send it as x-student-session;
-- never treat phone + date of birth as sufficient proof of account ownership.
-
-The master UI copy-code control is prepared, but the student-side form is not wired because its source was not found. This is an explicit integration blocker, not a passed check.
+- The learner UI continues to send `x-telegram-init-data` and `x-student-session`.
+- Registration sends `full_name`, `phone`, `date_of_birth`, `studio_id`, and optional `invite_code`.
+- Login sends `phone`, `date_of_birth`, and optional `invite_code`.
+- New self-registration does not require an invite code; an existing unlinked master-created record does.
+- The master creates the learner record and receives the generated code from the API response. The code is shown only at creation time and should be delivered to the intended learner privately.
+- Existing learner content, navigation, homework, lessons, progress, and 30-day session storage were not redesigned.
 
 ## Static verification checklist
 
+- [x] learner source located and confirmed distinct from client cabinet
+- [x] student register/login forms contain invite-code inputs
+- [x] UI sends invite_code with register and login requests
+- [x] UI blocks first-time registration/login when Telegram initData is absent
+- [x] UI maps auth and invite-code errors to understandable messages
+- [x] master student-creation flow exposes and copies the returned invite code
 - [x] no optional Telegram bypass in register/login code path
 - [x] register/login/invite-link initData maximum age is 600 seconds; routine API requests retain the existing 24-hour window
 - [x] phone + birth date alone cannot link an existing record
@@ -48,11 +53,11 @@ The master UI copy-code control is prepared, but the student-side form is not wi
 - [x] no pending status or status CHECK migration added
 - [x] no production DB changes, function deployment, merge, or notification sent
 - [ ] Deno typecheck / lint in a configured local Supabase project
-- [ ] test UI flow against isolated synthetic data
-- [ ] confirm invitation code delivery and session storage in learner UI
+- [ ] browser/UI test inside Telegram Mini App
+- [ ] test new registration, existing student invite-link, already-linked login, wrong/used invite, and Telegram expiry with isolated synthetic data
 - [ ] review rate-limit SQL with a local disposable database and verify grants
 - [ ] review complete diff before any production action
 
 ## Rollout boundary
 
-This branch is not production-ready until the learner UI is located and integrated, the SQL draft is tested locally, and end-to-end tests pass. No deployment or migration is authorized by this branch preparation.
+The branch is a review candidate, not production-ready. Deno checks, browser tests inside Telegram, isolated synthetic-data integration tests, and local SQL/grant verification remain outstanding. No deployment, migration, merge, or production data change is authorized by this branch preparation.
