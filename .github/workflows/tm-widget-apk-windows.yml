@@ -1,0 +1,61 @@
+name: Tattoo Manager APK build (Windows runner)
+
+on:
+  push:
+    branches:
+      - feature/tattoo-manager-android-widget
+    paths:
+      - '.github/workflows/tm-widget-apk-windows.yml'
+      - 'tattoo-manager-android-widget/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated widget branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 platform and build tools
+        shell: pwsh
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --licenses | Out-Null
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        shell: pwsh
+        run: |
+          gradle -p tattoo-manager-android-widget :app:assembleDebug --no-daemon
+
+      - name: Verify APK exists and report size
+        shell: pwsh
+        run: |
+          $apk = "tattoo-manager-android-widget/app/build/outputs/apk/debug/app-debug.apk"
+          if (!(Test-Path $apk)) { throw "APK was not produced: $apk" }
+          Get-Item $apk | Select-Object FullName, Length
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tattoo-manager-widget-debug-apk-windows
+          path: tattoo-manager-android-widget/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
