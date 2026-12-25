@@ -80,7 +80,7 @@ try {
 
   // Practice: open assignment and submit only to the intercepted synthetic endpoint.
   await page.locator('[data-tab="practice"]').click();
-  await page.locator('[data-practice-view="assignments"]').click();
+  await page.locator('[data-practice-view="assignments"]').first().click();
   await page.locator("#msg-synthetic-assignment-1").fill("Тестовая отправка, не реальная работа.");
   await page.locator('[data-submit="synthetic-assignment-1"]').click();
   await page.waitForFunction(() => document.querySelector("#student-home") !== null || document.querySelector("#app")?.innerText.includes("Привет"));
