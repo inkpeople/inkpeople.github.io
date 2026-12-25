@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 
-const origin = "http://127.0.0.1:4173";
+const origin = "http://student-portal-functional.test";
+const html = readFileSync("tattoo-manager-v2/student.html", "utf8");
 const api = "**/functions/v1/**";
 const today = new Date();
 const date = (offset) => {
@@ -30,10 +32,13 @@ try {
   const page = await browser.newPage();
   const apiCalls = [];
   await page.addInitScript(() => localStorage.setItem("tm_student_session_v1", "synthetic-session-only"));
+  await page.route(origin + "/**", route => route.fulfill({ status: 200, contentType: "text/html", body: html }));
+  await page.route("https://telegram.org/js/telegram-web-app.js", route => route.abort());
   await page.route(api, async route => {
     const req = route.request();
     const url = req.url();
     const method = req.method();
+    if (method === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-telegram-init-data, x-student-session, x-tm-role" } });
     if (url.includes("tattoo-student-portal")) {
       if (method === "GET") {
         apiCalls.push("GET:student");
