@@ -2,7 +2,7 @@ project_id = "tattoo-manager-ai-recovery-local"
 
 [api]
 enabled = true
-schemas = ["public", "graphql_public", "private"]
+schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
