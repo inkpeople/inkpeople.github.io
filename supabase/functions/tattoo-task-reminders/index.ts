@@ -280,7 +280,7 @@ Deno.serve(async (req: Request) => {
     const birthdayClients = await db("tm_clients?or=(telegram_user_id.not.is.null,vk_user_id.not.is.null)&select=id,studio_id,telegram_user_id,vk_user_id,preferred_notification_channel,notifications_enabled,full_name,studio:tm_studios!inner(timezone)&limit=2000");
     const profileIds = [...new Set((birthdayClients||[]).map((x:any)=>Number(x.telegram_user_id)).filter((x:number)=>Number.isSafeInteger(x)&&x>0))];
     const profileRows = profileIds.length ? await db("tm_user_profiles?telegram_user_id=in.("+profileIds.join(",")+")&select=telegram_user_id,date_of_birth") : [];
-    const birthdayMap = new Map((profileRows||[]).filter((x:any)=>x.date_of_birth).map((x:any)=>[Number(x.telegram_user_id),String(x.date_of_birth)]));
+    const birthdayMap = new Map<number,string>((profileRows||[]).filter((x:any)=>x.date_of_birth).map((x:any)=>[Number(x.telegram_user_id),String(x.date_of_birth)] as [number,string]));
     const birthdayRecipientsSent = new Set<string>();
     for (const client of birthdayClients||[]) {
       const dob = birthdayMap.get(Number(client.telegram_user_id));
