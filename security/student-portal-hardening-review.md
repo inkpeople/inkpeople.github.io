@@ -41,7 +41,7 @@ The master UI copy-code control is prepared, but the student-side form is not wi
 ## Static verification checklist
 
 - [x] no optional Telegram bypass in register/login code path
-- [x] initData maximum age is 600 seconds
+- [x] register/login/invite-link initData maximum age is 600 seconds; routine API requests retain the existing 24-hour window
 - [x] phone + birth date alone cannot link an existing record
 - [x] invitation code is single-use and rotated after linking
 - [x] rate limiting uses a database RPC, not an isolate-local Map
