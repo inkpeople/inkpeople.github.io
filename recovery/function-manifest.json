@@ -1,0 +1,163 @@
+{
+  "snapshot_date": "2026-12-25",
+  "supabase_project_ref": "ndetzxmpkfqcbzftaxtv",
+  "source": "Supabase Edge Functions live source via connected Supabase integration",
+  "branch_base_commit": "8fb2d36b35f27f7b884c73a9b4fd50436131baff",
+  "branch": "recovery/ai-system-source-2026-12-25",
+  "functions": [
+    {
+      "slug": "tattoo-manager-sync",
+      "version": 21,
+      "verify_jwt": false,
+      "ezbr_sha256": "3dd6e7db2bcb14fea0d79279c353e0534685004bbcf02beb9da155c85dd471f2",
+      "path": "recovery/edge-functions/tattoo-manager-sync/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-vk-ai",
+      "version": 262,
+      "verify_jwt": false,
+      "ezbr_sha256": "b5b31911a53c12595bc0d23843d7096948da22b4b07a9d6e33e242b2782dfa45",
+      "path": "recovery/edge-functions/tattoo-manager-vk-ai/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-widget-data",
+      "version": 3,
+      "verify_jwt": false,
+      "ezbr_sha256": "dd73bfdde0f488caca8da0ac5e5acb68246a700c8696e2ca9809391f1565166f",
+      "path": "recovery/edge-functions/tattoo-manager-widget-data/index.ts"
+    },
+    {
+      "slug": "tm-ai-booking-check-telegram",
+      "version": 7,
+      "verify_jwt": false,
+      "ezbr_sha256": "cafe2f18ecff49be7ffb8826c37bdf599e23e4630af47e7810ee72999e37d6b9",
+      "path": "recovery/edge-functions/tm-ai-booking-check-telegram/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-notifications",
+      "version": 113,
+      "verify_jwt": false,
+      "ezbr_sha256": "8ed193ed0c5bf59be4d67e5fbd63c0613d3dcff09e37dfbae402ce6ba588bf77",
+      "path": "recovery/edge-functions/tattoo-manager-notifications/index.ts"
+    },
+    {
+      "slug": "tattoo-calendar-yandex",
+      "version": 21,
+      "verify_jwt": false,
+      "ezbr_sha256": "cd8c11692001c794a290d56828746207d1bd8916110125a37173b03bc128ed9b",
+      "path": "recovery/edge-functions/tattoo-calendar-yandex/index.ts"
+    },
+    {
+      "slug": "tattoo-student-portal",
+      "version": 14,
+      "verify_jwt": false,
+      "ezbr_sha256": "dee0e02002a69b78112e2c2aa2212c88092515a2bac89dcfc2ab59db0183451c",
+      "path": "recovery/edge-functions/tattoo-student-portal/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-bot",
+      "version": 67,
+      "verify_jwt": false,
+      "ezbr_sha256": "05758ec44e0be6ce4605d22bbb64db3862f7095a808436e679bb08681ee10681",
+      "path": "recovery/edge-functions/tattoo-manager-bot/index.ts"
+    },
+    {
+      "slug": "tattoo-task-reminders",
+      "version": 38,
+      "verify_jwt": false,
+      "ezbr_sha256": "4ab3273bc6e9caab5093ef4e7f5c0d5e9f69ec190b9c2ee91089068b03cc5091",
+      "path": "recovery/edge-functions/tattoo-task-reminders/index.ts"
+    },
+    {
+      "slug": "vk-callback",
+      "version": 12,
+      "verify_jwt": false,
+      "ezbr_sha256": "fee82a4f180f586dc175927bdcbdfee33a2c0ee7a07076179f10992f93d099b0",
+      "path": "recovery/edge-functions/vk-callback/index.ts"
+    },
+    {
+      "slug": "ai-sdk-prototype",
+      "version": 16,
+      "verify_jwt": true,
+      "ezbr_sha256": "6d968e6ff449f0955e37377ba2769475e4e6ea3213ac5f3cb183d1da5641bdab",
+      "path": "recovery/edge-functions/ai-sdk-prototype/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-social-oauth",
+      "version": 23,
+      "verify_jwt": false,
+      "ezbr_sha256": "e70edd65ad0ff56a94e3a42afe4ebb962daf0236",
+      "path": "recovery/edge-functions/tattoo-manager-social-oauth/index.ts"
+    },
+    {
+      "slug": "tm-ai-booking-check",
+      "version": 4,
+      "verify_jwt": true,
+      "ezbr_sha256": "29c99cf046cd6889213f3d0aad0c64ae423602e9d7073c20ef34ec7b1bff87e4",
+      "path": "recovery/edge-functions/tm-ai-booking-check/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-widget-auth",
+      "version": 2,
+      "verify_jwt": false,
+      "ezbr_sha256": "6bee79649f0eed492330acb8071b4d70db9a2c6893bd58a2b08bb25b2cd31980",
+      "path": "recovery/edge-functions/tattoo-manager-widget-auth/index.ts"
+    },
+    {
+      "slug": "vk-archive-preflight",
+      "version": 7,
+      "verify_jwt": false,
+      "ezbr_sha256": "e108d628f35f7e65e1c864524f50476b833f68709df42d4548e7b6e424d28ea8",
+      "path": "recovery/edge-functions/vk-archive-preflight/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-ai",
+      "version": 48,
+      "verify_jwt": false,
+      "ezbr_sha256": "bda4f2e1a9f1b8d2061fc631a87208189fe5ee07ebd1e9a2e7a9d1c8964d7711",
+      "path": "recovery/edge-functions/tattoo-manager-ai/index.ts"
+    },
+    {
+      "slug": "tm-ai-calendar-availability",
+      "version": 6,
+      "verify_jwt": true,
+      "ezbr_sha256": "aef091bf9332d585aa4ce22998cd51c8fc6f2c6cc7f92ae78596026b988ca9c9",
+      "path": "recovery/edge-functions/tm-ai-calendar-availability/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-vk-ai-test",
+      "version": 7,
+      "verify_jwt": true,
+      "ezbr_sha256": "a4bbecb3b01c0de718fa33411d3784ad4289991ddb6c0002d4ec1c36c7decdef",
+      "path": "recovery/edge-functions/tattoo-manager-vk-ai-test/index.ts"
+    },
+    {
+      "slug": "vk-lead-form-webhook",
+      "version": 7,
+      "verify_jwt": false,
+      "ezbr_sha256": "ac27b390b3f48d4b15190afa54997158b529ab1f7e7da5dd7b8235d86c91db56",
+      "path": "recovery/edge-functions/vk-lead-form-webhook/index.ts"
+    },
+    {
+      "slug": "tattoo-calendar-apple",
+      "version": 21,
+      "verify_jwt": false,
+      "ezbr_sha256": "8052b119d5157a01301ce6a096a4244b81ae84651577225a39ab692bf00068d6",
+      "path": "recovery/edge-functions/tattoo-calendar-apple/index.ts"
+    },
+    {
+      "slug": "tattoo-manager-api",
+      "version": 146,
+      "verify_jwt": false,
+      "ezbr_sha256": "160d4c0c757c0e84d79e9de5a3f2eb5c3142ae5c5f1637158cbe229f09baef6f",
+      "path": "recovery/edge-functions/tattoo-manager-api/index.ts"
+    },
+    {
+      "slug": "tattoo-calendar-yandex-callback",
+      "version": 21,
+      "verify_jwt": false,
+      "ezbr_sha256": "277dde1f25e45a6b650f65e09029d8359da0d113018cb384963b20c31304916c",
+      "path": "recovery/edge-functions/tattoo-calendar-yandex-callback/index.ts"
+    }
+  ]
+}
