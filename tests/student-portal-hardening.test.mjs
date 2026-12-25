@@ -36,6 +36,14 @@ test("master invite creation and reissue are wired to the protected API", () => 
   assert.equal((master.match(/if\(b\.dataset\.studentInvite\)/g) || []).length, 1);
 });
 
+test("ambiguous phone records and inactive students cannot be linked", () => {
+  assert.match(api, /sameMatches\.length>1/);
+  assert.match(api, /PHONE_MATCH_AMBIGUOUS/);
+  assert.match(api, /telegram_user_id=is\.null&status=eq\.active/);
+  assert.match(api, /PHONE_ALREADY_REGISTERED/);
+  assert.match(master, /s\.status==='active'&&!s\.telegram_user_id/);
+});
+
 test("durable rate limiter is called before registration and login", () => {
   assert.match(api, /rpc\/tm_consume_student_auth_rate_limit/);
   assert.ok((api.match(/studentAuthRateLimit\(Number\(tgUser\.id\)\)/g) || []).length >= 2);
