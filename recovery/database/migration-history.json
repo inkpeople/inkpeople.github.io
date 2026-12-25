@@ -1,0 +1,211 @@
+{
+  "snapshot_date": "2026-12-25",
+  "project_ref": "ndetzxmpkfqcbzftaxtv",
+  "count": 51,
+  "migrations": [
+    {
+      "version": "20261116045227",
+      "name": "restore_tattoo_manager_core_schema"
+    },
+    {
+      "version": "20261116045249",
+      "name": "restore_tattoo_manager_indexes_and_rls_policies"
+    },
+    {
+      "version": "20261116045509",
+      "name": "restore_primary_tattoo_manager_rls_policies"
+    },
+    {
+      "version": "20261116052012",
+      "name": "add_bidirectional_sync_outbox"
+    },
+    {
+      "version": "20261116052746",
+      "name": "enable_sync_scheduler_extensions"
+    },
+    {
+      "version": "20261116105340",
+      "name": "tattoo_manager_appointment_price"
+    },
+    {
+      "version": "20261117071940",
+      "name": "add_master_social_connections"
+    },
+    {
+      "version": "20261117073739",
+      "name": "add_social_oauth_pkce_verifier"
+    },
+    {
+      "version": "20261117112934",
+      "name": "add_vk_community_connections"
+    },
+    {
+      "version": "20261117155108",
+      "name": "add_client_notification_channels_and_delivery_log"
+    },
+    {
+      "version": "20261117160954",
+      "name": "appointment_notification_queue"
+    },
+    {
+      "version": "20261117161009",
+      "name": "schedule_client_notification_worker"
+    },
+    {
+      "version": "20261117161022",
+      "name": "skip_past_appointment_reminders"
+    },
+    {
+      "version": "20261117162654",
+      "name": "vk_callback_booking_actions"
+    },
+    {
+      "version": "20261117162806",
+      "name": "vk_booking_message_button_copy"
+    },
+    {
+      "version": "20261118130019",
+      "name": "notify_master_on_new_appointment"
+    },
+    {
+      "version": "20261118130225",
+      "name": "add_vk_profile_link_to_clients"
+    },
+    {
+      "version": "20261118131511",
+      "name": "allow_client_delete_with_queue_history"
+    },
+    {
+      "version": "20261118131729",
+      "name": "preserve_client_history_on_delete"
+    },
+    {
+      "version": "20261118142123",
+      "name": "notify_master_when_vk_appointment_confirmed"
+    },
+    {
+      "version": "20261123035704",
+      "name": "create_ramzes_vk_archive"
+    },
+    {
+      "version": "20261125165029",
+      "name": "ramzes_vk_37_agent_orchestration"
+    },
+    {
+      "version": "20261125165354",
+      "name": "ramzes_vk_telegram_takeover_controls"
+    },
+    {
+      "version": "20261126102517",
+      "name": "calendar_event_duration_for_ai_availability"
+    },
+    {
+      "version": "20261207083756",
+      "name": "harden_notification_trigger_functions"
+    },
+    {
+      "version": "20261207090043",
+      "name": "make_message_queue_idempotency_conflict_safe"
+    },
+    {
+      "version": "20261207113256",
+      "name": "smart_notification_center_attempt_history"
+    },
+    {
+      "version": "20261207135324",
+      "name": "add_client_profile_metadata_and_presence"
+    },
+    {
+      "version": "20261207151043",
+      "name": "appointment_payments_and_marketing_attribution"
+    },
+    {
+      "version": "20261207163558",
+      "name": "calendar_event_income_fields"
+    },
+    {
+      "version": "20261207171215",
+      "name": "tattoo_project_history"
+    },
+    {
+      "version": "20261207172403",
+      "name": "smart_inventory_cost_and_session_usage"
+    },
+    {
+      "version": "20261207172451",
+      "name": "inventory_session_usage_overrides"
+    },
+    {
+      "version": "20261207172510",
+      "name": "validate_inventory_usage_overrides"
+    },
+    {
+      "version": "20261207172858",
+      "name": "notify_inventory_threshold_crossings"
+    },
+    {
+      "version": "20261207174958",
+      "name": "add_ai_lead_inbox_tables"
+    },
+    {
+      "version": "20261208014159",
+      "name": "vk_community_membership_analytics"
+    },
+    {
+      "version": "20261210082405",
+      "name": "ramzes_full_24h_appointment_reminder"
+    },
+    {
+      "version": "20261210083134",
+      "name": "ramzes_full_2h_appointment_reminder"
+    },
+    {
+      "version": "20261210122759",
+      "name": "ramzes_vk_ai_protected_test_runs"
+    },
+    {
+      "version": "20261212121354",
+      "name": "fix_client_booking_and_reminder_notifications"
+    },
+    {
+      "version": "20261214161026",
+      "name": "tattoo_manager_student_cabinets"
+    },
+    {
+      "version": "20261214172408",
+      "name": "student_training_progress_and_module_access"
+    },
+    {
+      "version": "20261215015814",
+      "name": "student_certificates"
+    },
+    {
+      "version": "20261215095345",
+      "name": "student_lesson_24h_2h_reminders"
+    },
+    {
+      "version": "20261222074411",
+      "name": "add_client_review_request_preference"
+    },
+    {
+      "version": "20261222074612",
+      "name": "add_client_blacklist_and_block_bookings"
+    },
+    {
+      "version": "20261225061622",
+      "name": "enable_rls_on_private_vk_ai_tables"
+    },
+    {
+      "version": "20261225063629",
+      "name": "harden_public_default_privileges_postgres"
+    },
+    {
+      "version": "20261225063823",
+      "name": "pin_search_path_on_two_trigger_functions"
+    },
+    {
+      "version": "20261225065308",
+      "name": "revoke_client_role_grants_on_server_only_tables"
+    }
+  ]
+}
