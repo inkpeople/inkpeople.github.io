@@ -17,7 +17,24 @@ const transformForTest = (slug, source) => {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleVkAiRequest(req: Request) {");
     const end = source.lastIndexOf("\n});");
     if (end < 0) throw new Error("Cannot locate VK AI handler terminator");
-    return source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkAiRequest);\n";
+    source = source.slice(0, end) + "\n}\n\nif (import.meta.main) Deno.serve(handleVkAiRequest);\n";
+    source = source.replace(
+      "const askedQuestionKinds=new Set(",
+      "const askedQuestionKinds=new Set<string>("
+    );
+    source = source.replace(
+      "  let runContext: {studioId:string;communityId:string;peerId:number;messageId:number} | null = null;\n  try {",
+      "  let runContext: {studioId:string;communityId:string;peerId:number;messageId:number} | null = null;\n  let incomingMessage = \"\";\n  try {"
+    );
+    source = source.replace(
+      "    const messageId=Number(body.message_id), message=short(body.message,4000).trim();",
+      "    const messageId=Number(body.message_id), message=short(body.message,4000).trim();\n    incomingMessage = message;"
+    );
+    source = source.replace(
+      "reviewReply(visionFallback,message,[],{imageAttached:true,imageAnalysisUnavailable:true})",
+      "reviewReply(visionFallback,incomingMessage,[],{imageAttached:true,imageAnalysisUnavailable:true})"
+    );
+    return source;
   }
   if (slug === "vk-callback") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleVkCallback(req: Request) {");
