@@ -934,7 +934,9 @@ async function handleVkCallback(body: any) {
           await sendTelegram(Number(ap.owner_telegram_user_id), masterText);
         } catch (err) {
           try {
-            await db("tm_client_message_queue?on_conflict=idempotency_key", {method:"POST",headers:{"Prefer":"resolution=ignore-duplicates,return=representation"},body:JSON.stringify({message_type:"master_vk_booking_confirmation",studio_id:cfg.studio_id,client_id:null,target_type:"appointment",target_id:appointmentId,telegram_user_id:Number(ap.owner_telegram_user_id),scheduled_at:new Date().toISOString(),channel:"telegram",status:"queued",message_text:masterText,idempotency_key:"master-vk-booking-confirm:"+appointmentId})});
+            await db()`insert into public.tm_client_message_queue(message_type,studio_id,client_id,target_type,target_id,telegram_user_id,scheduled_at,channel,status,message_text,idempotency_key)
+              values ('master_vk_booking_confirmation',${cfg.studio_id}::uuid,null,'appointment',${appointmentId}::uuid,${Number(ap.owner_telegram_user_id)},now(),'telegram','queued',${masterText},${"master-vk-booking-confirm:"+appointmentId})
+              on conflict (idempotency_key) do nothing`;
             masterQueued = true;
             console.warn("VK_MASTER_CONFIRM_NOTIFICATION_QUEUED", JSON.stringify({appointmentId}));
           } catch (queueError) {
@@ -1053,6 +1055,7 @@ Deno.serve(async req => {
       for (const item of due) {
         const claimed = await db()`update public.tm_client_message_queue set status='sending',attempt_count=attempt_count+1,updated_at=now() where id=${item.id}::uuid and status='queued' returning id`;
         if (!claimed.length) continue;
+        let messageText = String(item.message_text || "").trim();
         try {
           if (item.client_id) {
             const recipientGuard = await db()`select is_blacklisted,notifications_enabled from public.tm_clients where id=${item.client_id}::uuid and studio_id=${item.studio_id}::uuid limit 1`;
@@ -1063,7 +1066,7 @@ Deno.serve(async req => {
               continue;
             }
           }
-          let messageText = String(item.message_text || "").trim();
+          messageText = String(item.message_text || "").trim();
           messageText = messageText.replace(/\\\r?\n/g, "\n").replace(/\\n/g, "\n").replace(/\\r/g, "\n");
           let followupClient:any = null;
           if (["review","correction_reminder","return_reminder"].includes(String(item.message_type))) {
