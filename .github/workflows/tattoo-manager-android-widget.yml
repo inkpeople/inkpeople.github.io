@@ -43,6 +43,12 @@ jobs:
         run: |
           deno check supabase/functions/tattoo-manager-widget-auth/index.ts
           deno check supabase/functions/tattoo-manager-widget-data/index.ts
+      - name: Smoke test widget endpoints reject unauthenticated requests
+        run: |
+          auth_status=$(curl -sS -o /tmp/widget-auth-response.json -w '%{http_code}' -X POST 'https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/tattoo-manager-widget-auth' -H 'Content-Type: application/json' --data '{"init_data":""}')
+          data_status=$(curl -sS -o /tmp/widget-data-response.json -w '%{http_code}' -X POST 'https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/tattoo-manager-widget-data' -H 'Content-Type: application/json' --data '{}')
+          test "$auth_status" = "401"
+          test "$data_status" = "401"
       - name: Build Android widget
         run: gradle -p tattoo-manager-android-widget :app:assembleDebug
       - uses: actions/upload-artifact@v4
