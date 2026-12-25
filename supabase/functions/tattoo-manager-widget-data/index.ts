@@ -14,7 +14,9 @@ const b64urlDecode = (value: string) => {
   return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 };
 async function hmac(keyBytes: Uint8Array, value: string) {
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const rawKey = new Uint8Array(keyBytes.length);
+  rawKey.set(keyBytes);
+  const key = await crypto.subtle.importKey("raw", rawKey.buffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(value)));
 }
 function safeEqual(a: Uint8Array, b: Uint8Array) {
