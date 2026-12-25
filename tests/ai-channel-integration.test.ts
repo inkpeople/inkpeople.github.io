@@ -62,7 +62,7 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
     });
   }
 
-  if (url.startsWith("https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/")) {
+  if (url.startsWith("https://supabase.synthetic.test/functions/v1/")) {
     forwardedEvents.push({ url, body });
     return new Response("synthetic-upstream-ok", { status: 200 });
   }
