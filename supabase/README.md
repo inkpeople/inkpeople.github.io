@@ -30,7 +30,7 @@ deno check --no-lock supabase/functions/<slug>/index.ts
 deno task test:channels
 ```
 
-The CI workflow checks all function entrypoints. Tests intercept every outbound fetch and use synthetic credentials, identities, webhook events, and AI provider responses. They do not connect to live Supabase, VK, Telegram, or an external LLM.
+The CI workflow checks all 22 manifest entrypoints. Latest validation: [run 51764073364](https://github.com/inkpeople/inkpeople.github.io/actions/runs/51764073364) — source integrity passed, Deno format config passed, all 22 functions passed `deno check`, and synthetic channel tests passed. Tests intercept every outbound fetch and use synthetic credentials, identities, webhook events, and AI provider responses. They do not connect to live Supabase, VK, Telegram, or an external LLM.
 
 ## Scope of current synthetic coverage
 
