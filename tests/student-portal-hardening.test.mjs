@@ -57,3 +57,5 @@ test("no pending status or production database endpoint is introduced", () => {
   assert.match(api, /SUPABASE_URL/);
   assert.match(sql, /DRAFT ONLY/);
 });
+
+// CI trigger: isolated security tests only; no production services or data.
