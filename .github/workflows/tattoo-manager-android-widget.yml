@@ -5,6 +5,7 @@ on:
     branches:
       - feature/tattoo-manager-android-widget
     paths:
+      - '.github/workflows/tattoo-manager-android-widget.yml'
       - 'tattoo-manager-android-widget/**'
       - 'supabase/functions/tattoo-manager-widget-*/**'
   pull_request:
