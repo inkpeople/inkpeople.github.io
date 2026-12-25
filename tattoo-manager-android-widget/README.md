@@ -34,4 +34,4 @@ The token is scoped to read-only widget data and expires after seven days. Reope
 
 ## Build
 
-Open the tattoo-manager-android-widget directory as a project in Android Studio (JDK 17, Android SDK 35), sync Gradle, then choose Build → Build Bundle(s) / APK(s) → Build APK(s). The CI workflow also runs the Android debug build. The APK is not committed to the repository.
+Open the tattoo-manager-android-widget directory as a project in Android Studio (JDK 17, Android SDK 35), sync Gradle, then choose Build → Build Bundle(s) / APK(s) → Build APK(s). The CI workflow also runs the Android debug build. On a successful pull-request check, CI uploads the debug APK as the artifact tattoo-manager-widget-debug-apk for seven days. The APK is not committed to the repository.
