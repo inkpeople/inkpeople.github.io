@@ -1,6 +1,7 @@
 name: Student portal hardening checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - security/student-portal-hardening
