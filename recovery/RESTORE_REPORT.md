@@ -122,14 +122,18 @@ VK-обработчик содержит анализ изображений/р�
 
 Полная карта путей и версий: `recovery/canonical-project-manifest.json`.
 
-Три функции получили тестируемую обёртку. По результатам Deno typecheck также внесены пять поведенчески нейтральных TypeScript/runtime-contract коррекций в трёх функциях:
-- `tattoo-manager-bot` экспортирует `handleTelegramWebhook`;
-- `tattoo-manager-vk-ai` экспортирует `handleVkAiRequest`, получает явный тип `Set<string>` и сохраняет текст входящего сообщения для безопасного vision fallback в `catch`;
-- `vk-callback` экспортирует `handleVkCallback`;
-- `tattoo-manager-notifications`: текст очереди вынесен в область видимости fallback `catch`, а ошибочный REST-style вызов заменён на PostgreSQL tagged-template insert;
-- `tattoo-task-reminders`: тип birthday lookup уточнён до `Map<number, string>`.
+Три функции получили тестируемую обёртку. По результатам Deno typecheck внесены **10 локальных исправлений типов/контрактов** в семь функций:
+- `tattoo-manager-vk-ai`: явный тип `Set<string>` и сохранение входящего текста для vision fallback в `catch`;
+- `tattoo-manager-notifications`: переменная текста очереди вынесена в область видимости fallback; ошибочный REST-style вызов заменён на корректный PostgreSQL tagged-template insert;
+- `tattoo-task-reminders`: тип birthday lookup уточнён до `Map<number, string>`;
+- `tattoo-manager-ai`: nullable-safe Telegram user ID при загрузке master/client context;
+- `tattoo-manager-vk-ai-test`: явная ошибка при отсутствии `DATABASE_URL` и типизированный массив провайдеров;
+- `vk-lead-form-webhook`: входные metadata нормализуются в JSON перед `sql.json`;
+- `vk-callback`: добавлено объявление типа `EdgeRuntime.waitUntil`.
 
-Выполнение `Deno.serve` теперь запускается только при непосредственном запуске entrypoint через `import.meta.main`. Логика обработчиков не переписывалась; неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
+Дополнительно `vk-callback` больше не содержит жёстко прописанный production URL: адреса notifications/lead-form берутся из `SUPABASE_URL` или явных URL overrides; локальный fallback — localhost. Это сохраняет production-маршрут при наличии production env и не направляет локальный тестовый запуск в production.
+
+Выполнение `Deno.serve` теперь запускается только при непосредственном запуске entrypoint через `import.meta.main`. Неизменённые оригиналы сохранены в `recovery/edge-functions/`. Остальные 19 функций и все четыре import maps скопированы без изменений.
 
 Две старые функции `inkos-*`, уже присутствовавшие в базовой структуре репозитория, оставлены без изменений и не входят в 22-функционный manifest Tattoo Manager.
 
