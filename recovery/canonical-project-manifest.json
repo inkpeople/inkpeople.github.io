@@ -18,7 +18,7 @@
       "verify_jwt": false,
       "archive_path": "recovery/edge-functions/tattoo-manager-vk-ai/index.ts",
       "canonical_path": "supabase/functions/tattoo-manager-vk-ai/index.ts",
-      "adapter_change": "Only exports handleVkAiRequest and guards Deno.serve with import.meta.main for direct synthetic tests."
+      "adapter_change": "Exports handleVkAiRequest and guards Deno.serve with import.meta.main for direct synthetic tests; adds a string Set annotation and captures the incoming message outside try so the vision fallback typechecks. The two TypeScript corrections do not change runtime decisions."
     },
     {
       "slug": "tattoo-manager-widget-data",
