@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "test:channels": "deno test --allow-env --allow-net=127.0.0.1,localhost tests/ai-channel-integration.test.ts",
+    "test:channels": "deno test --allow-env --allow-sys=hostname --allow-net=127.0.0.1,localhost tests/ai-channel-integration.test.ts",
     "fmt:tests": "deno fmt deno.json tests/ai-channel-integration.test.ts"
   }
 }
