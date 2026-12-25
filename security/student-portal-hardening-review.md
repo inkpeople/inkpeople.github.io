@@ -23,6 +23,7 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 6. Reject Telegram IDs already bound to another student. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
 7. Update `student.html`: add optional invite-code fields to registration and login, send the code to the corresponding API action, block first-time auth outside Telegram, and show understandable errors for missing/invalid/used codes and expired Telegram auth.
 8. Update the master cabinet's student-creation action: copy the returned one-time invite code to clipboard, with a manual-copy fallback.
+9. Add a master-only reissue action for existing unlinked students. It verifies studio ownership, refuses already-linked students, rotates the code, and returns it once; the student detail view exposes the control.
 
 ## Database draft
 
@@ -34,7 +35,7 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - Registration sends `full_name`, `phone`, `date_of_birth`, `studio_id`, and optional `invite_code`.
 - Login sends `phone`, `date_of_birth`, and optional `invite_code`.
 - New self-registration does not require an invite code; an existing unlinked master-created record does.
-- The master creates the learner record and receives the generated code from the API response. The code is shown only at creation time and should be delivered to the intended learner privately.
+- The master creates the learner record and receives the generated code from the API response. If it is lost, the master can issue a fresh code for an unlinked student; the previous code is invalidated. Already-linked student records cannot receive a new invite code.
 - Existing learner content, navigation, homework, lessons, progress, and 30-day session storage were not redesigned.
 
 ## Static verification checklist
@@ -45,6 +46,7 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - [x] UI blocks first-time registration/login when Telegram initData is absent
 - [x] UI maps auth and invite-code errors to understandable messages
 - [x] master student-creation flow exposes and copies the returned invite code
+- [x] master can reissue a code for an existing unlinked student; action checks studio ownership and refuses linked records
 - [x] no optional Telegram bypass in register/login code path
 - [x] register/login/invite-link initData maximum age is 600 seconds; routine API requests retain the existing 24-hour window
 - [x] phone + birth date alone cannot link an existing record
