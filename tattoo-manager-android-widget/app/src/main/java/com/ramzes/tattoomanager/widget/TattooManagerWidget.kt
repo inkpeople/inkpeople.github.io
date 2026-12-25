@@ -68,13 +68,13 @@ private fun WidgetContent(data: WidgetData?) {
             Text("Нажмите, чтобы открыть приложение.", style = TextStyle(color = muted, fontSize = 11.sp))
         } else {
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                Metric("СЕГОДНЯ", data.todayAppointments.toString(), "записей", white, muted, red)
-                Metric("ОЖИДАЮТ", data.pendingAppointments.toString(), "подтверждения", white, muted, red)
+                Metric("СЕГОДНЯ", data.todayAppointments.toString(), "записей", white, muted, red, GlanceModifier.defaultWeight())
+                Metric("ОЖИДАЮТ", data.pendingAppointments.toString(), "подтверждения", white, muted, red, GlanceModifier.defaultWeight())
             }
             Spacer(GlanceModifier.height(9.dp))
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                Metric("ДОХОД СЕГОДНЯ", data.todayRevenue.rubles(), "", white, muted, red)
-                Metric("ЗА МЕСЯЦ", data.monthRevenue.rubles(), "", white, muted, red)
+                Metric("ДОХОД СЕГОДНЯ", data.todayRevenue.rubles(), "", white, muted, red, GlanceModifier.defaultWeight())
+                Metric("ЗА МЕСЯЦ", data.monthRevenue.rubles(), "", white, muted, red, GlanceModifier.defaultWeight())
             }
             Spacer(GlanceModifier.height(10.dp))
             Text("БЛИЖАЙШИЕ ЗАПИСИ", style = TextStyle(color = red, fontSize = 9.sp, fontWeight = FontWeight.Bold))
@@ -106,8 +106,8 @@ private fun WidgetContent(data: WidgetData?) {
 }
 
 @Composable
-private fun Metric(label: String, value: String, caption: String, white: ColorProvider, muted: ColorProvider, red: ColorProvider) {
-    Column(modifier = GlanceModifier.defaultWeight().padding(end = 8.dp)) {
+private fun Metric(label: String, value: String, caption: String, white: ColorProvider, muted: ColorProvider, red: ColorProvider, modifier: GlanceModifier) {
+    Column(modifier = modifier.padding(end = 8.dp)) {
         Text(label, style = TextStyle(color = muted, fontSize = 8.sp, fontWeight = FontWeight.Bold), maxLines = 1)
         Text(value, style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), maxLines = 1)
         if (caption.isNotBlank()) Text(caption, style = TextStyle(color = red, fontSize = 8.sp), maxLines = 1)
