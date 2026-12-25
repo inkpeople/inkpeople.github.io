@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
+
 const VK_GROUP_ID = 165526060;
 const TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/tattoo-manager-notifications";
 const LEAD_TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/vk-lead-form-webhook";
