@@ -3,8 +3,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
 const VK_GROUP_ID = 165526060;
-const TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/tattoo-manager-notifications";
-const LEAD_TARGET = "https://ndetzxmpkfqcbzftaxtv.supabase.co/functions/v1/vk-lead-form-webhook";
+const supabaseUrl = (Deno.env.get("SUPABASE_URL") || "http://127.0.0.1:54321").replace(/\/+$/, "");
+const TARGET = Deno.env.get("TM_NOTIFICATIONS_FUNCTION_URL") || supabaseUrl + "/functions/v1/tattoo-manager-notifications";
+const LEAD_TARGET = Deno.env.get("TM_LEAD_FORM_FUNCTION_URL") || supabaseUrl + "/functions/v1/vk-lead-form-webhook";
 
 export async function handleVkCallback(req: Request) {
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
