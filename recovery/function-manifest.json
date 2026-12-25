@@ -86,7 +86,7 @@
       "slug": "tattoo-manager-social-oauth",
       "version": 23,
       "verify_jwt": false,
-      "ezbr_sha256": "e70edd65ad0ff56a94e3a42afe4ebb962daf0236",
+      "ezbr_sha256": "e70f7d09fb1336f04c7cdca44abc4fc6a0f511e1399de8b35358a17ec0c6cc30",
       "path": "recovery/edge-functions/tattoo-manager-social-oauth/index.ts"
     },
     {
