@@ -8,6 +8,7 @@ on:
     paths:
       - "supabase/functions/tattoo-student-portal/**"
       - "supabase/drafts/student-auth-rate-limit.sql"
+      - "supabase/config.toml"
       - "tattoo-manager-v2/student.html"
       - "tattoo-manager-v2/index.html"
       - "tests/student-portal-*"
@@ -60,3 +61,50 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: PGPASSWORD=test psql -h localhost -U postgres -d tattoo_manager_test -f tests/student-portal-rate-limit.sql
+
+  supabase-edge-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v3
+      - run: supabase --version
+      - name: Start disposable local Supabase stack
+        run: supabase start -x studio,mailpit,storage-api,imgproxy,analytics,vector
+      - name: Load local-only connection settings
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase-local.env
+          set -a
+          source /tmp/supabase-local.env
+          set +a
+          {
+            echo "API_URL=$API_URL"
+            echo "DB_URL=$DB_URL"
+            echo "ANON_KEY=$ANON_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Create synthetic test schema and apply rate-limit draft locally
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/student-portal-integration-schema.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/drafts/student-auth-rate-limit.sql
+      - name: Wait for local Edge Function
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS "$API_URL/functions/v1/tattoo-student-portal?mode=public_masters" -H "apikey: $ANON_KEY" >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Local Edge Function did not become ready"
+          docker ps -a
+          exit 1
+      - name: Run signed Telegram integration tests
+        run: node tests/student-portal-integration.mjs
+      - name: Stop disposable local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
