@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ai-system-recovery-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   source-integrity:
     name: Recovered source integrity
