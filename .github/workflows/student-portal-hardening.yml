@@ -60,3 +60,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: PGPASSWORD=test psql -h localhost -U postgres -d tattoo_manager_test -f tests/student-portal-rate-limit.sql
+# Manual trigger fallback: this branch-only workflow is exercised by a harmless config touch.
