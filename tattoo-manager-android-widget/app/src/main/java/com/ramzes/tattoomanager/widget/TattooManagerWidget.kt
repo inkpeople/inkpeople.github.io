@@ -96,8 +96,8 @@ private fun WidgetContent(data: WidgetData?) {
             Spacer(GlanceModifier.height(8.dp))
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
-                    Text("СООБЩЕНИЯ  ·  AI TEAM", style = TextStyle(color = white, fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                    Text("Подробности и новые диалоги — в кабинете", style = TextStyle(color = muted, fontSize = 9.sp), maxLines = 1)
+                    Text("ЧАТЫ  ·  RAMZES AI TEAM", style = TextStyle(color = white, fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                    Text("Открыть диалоги и статус агента в кабинете", style = TextStyle(color = muted, fontSize = 9.sp), maxLines = 1)
                 }
                 Text("↻", modifier = GlanceModifier.clickable(actionRunCallback<RefreshWidgetAction>()), style = TextStyle(color = red, fontSize = 20.sp))
             }
