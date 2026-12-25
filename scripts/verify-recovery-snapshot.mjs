@@ -6,7 +6,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(join(root, "recovery/function-manifest.json"), "utf8"));
 const wrapped = new Set(["tattoo-manager-bot", "tattoo-manager-vk-ai", "vk-callback"]);
-const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai", "tattoo-manager-vk-ai-test"]);
+const typeFixed = new Set(["tattoo-manager-vk-ai", "tattoo-manager-notifications", "tattoo-task-reminders", "tattoo-manager-ai", "tattoo-manager-vk-ai-test", "vk-lead-form-webhook"]);
 const transformForTest = (slug, source) => {
   if (slug === "tattoo-manager-bot") {
     source = source.replace("Deno.serve(async (req: Request) => {", "export async function handleTelegramWebhook(req: Request) {");
@@ -50,6 +50,17 @@ const transformForTest = (slug, source) => {
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
       'import "jsr:@supabase/functions-js/edge-runtime.d.ts";\n\ndeclare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };'
     );
+  }
+  if (slug === "vk-lead-form-webhook") {
+    source = source.replace(
+      '  const adData = {\n    source: "vk_lead_form",',
+      '  const adData = JSON.parse(JSON.stringify({\n    source: "vk_lead_form",'
+    );
+    source = source.replace(
+      '    raw_object: obj,\n  };\n  const lines = [',
+      '    raw_object: obj,\n  }));\n  const lines = ['
+    );
+    return source;
   }
   if (slug === "tattoo-manager-vk-ai-test") {
     source = source.replace(
