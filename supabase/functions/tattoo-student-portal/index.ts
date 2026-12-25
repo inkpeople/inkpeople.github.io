@@ -58,7 +58,7 @@ if(req.method==="POST"&&String(body?.action||"")==="register"){
 if(req.method==="POST"&&String(body?.action||"")==="login"){
  const rawInitData=req.headers.get("x-telegram-init-data")||"";
  let tgUser:any;
- try{tgUser=await telegramUser(rawInitData);}catch(e){return out({error:String((e as Error).message||"TELEGRAM_AUTH_REQUIRED")},401);}
+ try{tgUser=await telegramUser(rawInitData,600);}catch(e){return out({error:String((e as Error).message||"TELEGRAM_AUTH_REQUIRED")},401);}
  if(!await studentAuthRateLimit(Number(tgUser.id)))return out({error:"AUTH_RATE_LIMITED"},429);
  const phone=normalizePhone(body.phone),dob=String(body.date_of_birth||"");
  if(phone.length<7||phone.length>15||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dob))return out({error:"INVALID_LOGIN_DATA"},400);
