@@ -9,7 +9,7 @@ Standalone Android app and 4×4 resizable home-screen widget for the existing Ta
 - The auth Edge Function validates Telegram init data, checks that the Telegram account owns exactly one Tattoo Manager studio, and issues a seven-day read-only widget token.
 - The token and cached widget snapshot are encrypted with an AES-GCM key held by Android Keystore.
 - The data Edge Function verifies the token and re-checks studio ownership on every request.
-- The data function only performs scoped GET requests. It does not update records, trigger notifications, or write to queues.
+- The data function only performs scoped GET requests. It does not update records, trigger notifications, or write to queues. Unread-message counts and a live AI-agent health indicator are not yet exposed by a verified read-only contract; the widget currently links to those sections in the app rather than showing invented counts.
 - The widget refreshes on demand and periodically (WorkManager minimum interval: 15 minutes). Android may delay background work due to battery optimizations.
 
 ## Backend deployment
