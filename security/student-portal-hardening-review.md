@@ -20,10 +20,10 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 3. New self-registrations bind the verified Telegram ID at insert time.
 4. Existing master-created records require a one-time invitation code to bind. Phone + birth date alone no longer grants access.
 5. Consume invitation codes by matching the code and `telegram_user_id IS NULL`, then rotate the code.
-6. Reject Telegram IDs already bound to another student. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
+6. Reject Telegram IDs already bound to another student and reject ambiguous duplicate phone matches. Apply a durable 5-attempt / 10-minute limit keyed by a SHA-256 hash of verified Telegram ID through a narrowly granted service-role RPC.
 7. Update `student.html`: add optional invite-code fields to registration and login, send the code to the corresponding API action, block first-time auth outside Telegram, and show understandable errors for missing/invalid/used codes and expired Telegram auth.
 8. Update the master cabinet's student-creation action: copy the returned one-time invite code to clipboard, with a manual-copy fallback.
-9. Add a master-only reissue action for existing unlinked students. It verifies studio ownership, refuses already-linked students, rotates the code, and returns it once; the student detail view exposes the control.
+9. Add a master-only reissue action for existing active, unlinked students. It verifies studio ownership, refuses already-linked or inactive students, rotates the code, and returns it once; the student detail view exposes the control. Master-side creation also rejects duplicate phone numbers within the same studio.
 
 ## Database draft
 
@@ -31,7 +31,7 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 
 ## Interface compatibility
 
-- The learner UI continues to send `x-telegram-init-data` and `x-student-session`.
+- The learner UI continues to send `x-telegram-init-data` and `x-student-session`. Every session request now requires a valid Telegram identity matching the already-linked student; old unlinked sessions cannot silently bind themselves.
 - Registration sends `full_name`, `phone`, `date_of_birth`, `studio_id`, and optional `invite_code`.
 - Login sends `phone`, `date_of_birth`, and optional `invite_code`.
 - New self-registration does not require an invite code; an existing unlinked master-created record does.
@@ -46,12 +46,14 @@ Status: prepared in isolated GitHub branch; not deployed and not applied to any 
 - [x] UI blocks first-time registration/login when Telegram initData is absent
 - [x] UI maps auth and invite-code errors to understandable messages
 - [x] master student-creation flow exposes and copies the returned invite code
-- [x] master can reissue a code for an existing unlinked student; action checks studio ownership and refuses linked records
+- [x] master can reissue a code for an existing active, unlinked student; action checks studio ownership and refuses linked/inactive records
+- [x] duplicate phone records are rejected instead of ambiguously selecting one student
 - [x] no optional Telegram bypass in register/login code path
 - [x] register/login/invite-link initData maximum age is 600 seconds; routine API requests retain the existing 24-hour window
 - [x] phone + birth date alone cannot link an existing record
 - [x] invitation code is single-use and rotated after linking
 - [x] rate limiting uses a database RPC, not an isolate-local Map
+- [x] private schema, rate-limit table, and RPC are not directly accessible to anon/authenticated roles
 - [x] no pending status or status CHECK migration added
 - [x] no production DB changes, function deployment, merge, or notification sent
 - [ ] Deno typecheck / lint in a configured local Supabase project
@@ -66,7 +68,8 @@ The branch is a review candidate, not production-ready. Deno checks, browser tes
 
 ## Test execution log — 2026-12-25
 
-- Passed 12/12 direct static assertions against the current branch sources.
+- Passed 14/14 direct static assertions against the current branch sources.
+- Passed 7/7 repository static regression tests in an isolated JavaScript harness using the fetched branch files.
 - Passed JavaScript syntax parsing for all 5 inline script blocks in the learner and master pages after fixing a pre-existing malformed spread in the learner request headers. The same malformed header expression was present on `master`; the fix exists only in this branch.
 - Passed 6/6 assertions from `tests/student-portal-hardening.test.mjs` in an isolated JavaScript harness using the fetched branch files.
 - Added a Playwright smoke test for Telegram-present / Telegram-absent UI behavior and a PostgreSQL test for the rate-limit RPC and ACLs. Their scripts parse, but neither runtime test has been executed.
