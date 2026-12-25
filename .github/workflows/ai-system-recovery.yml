@@ -1,0 +1,59 @@
+name: AI system recovery validation
+
+on:
+  push:
+    branches:
+      - recovery/ai-system-source-2026-12-25
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+      - "tests/ai-channel-integration.test.ts"
+      - "scripts/verify-recovery-snapshot.mjs"
+      - "deno.json"
+      - "recovery/function-manifest.json"
+      - ".github/workflows/ai-system-recovery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-system-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-integrity:
+    name: Recovered source integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare canonical sources with archived snapshot
+        run: node scripts/verify-recovery-snapshot.mjs
+
+  deno-validation:
+    name: Deno format, typecheck and synthetic channel tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Format newly-authored test/config files
+        run: deno fmt --check deno.json tests/ai-channel-integration.test.ts
+      - name: Typecheck all recovered Edge Functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            echo "::group::deno check $file"
+            deno check --no-lock "$file"
+            echo "::endgroup::"
+            count=$((count + 1))
+          done < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 | sort -z)
+          echo "Typechecked $count Edge Function entrypoints."
+      - name: Run synthetic VK and Telegram tests
+        run: deno task test:channels
